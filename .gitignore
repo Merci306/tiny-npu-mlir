@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# raw profiler output and full XLA dumps stay on the machines that produced them
+**/prof/
+**/xla_dump/
+*.xplane.pb
+*.trace.json.gz
+perfetto_trace.json.gz
+results/**/nsys/*.nsys-rep
+results/**/nsys/*.sqlite
+results/linkbw/nccl_info_4gpu.log
+results/**/DONE*

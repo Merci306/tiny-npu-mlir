@@ -1,0 +1,159 @@
+{
+ "name": "rtx3090_gpus01",
+ "table": {
+  "all-gather": {
+   "2@s1": {
+    "size": [
+     4096,
+     16384,
+     65536,
+     262144,
+     1048576,
+     4194304,
+     16777216,
+     67108864,
+     268435456
+    ],
+    "t_us": [
+     36.109,
+     35.607,
+     36.702,
+     86.586,
+     207.185,
+     675.643,
+     2647.377,
+     10458.858,
+     41583.084
+    ],
+    "alpha_us": 32.521,
+    "busbw_GBps": 3.1778,
+    "fit_max_rel_err": 0.167,
+    "source": "results/linkbw/linkbw_gpus01.json"
+   }
+  },
+  "all-to-all": {
+   "2@s1": {
+    "size": [
+     4096,
+     16384,
+     65536,
+     262144,
+     1048576,
+     4194304,
+     16777216,
+     67108864,
+     268435456
+    ],
+    "t_us": [
+     33.347,
+     22.766,
+     32.177,
+     72.737,
+     189.007,
+     571.087,
+     2123.785,
+     7873.094,
+     31592.586
+    ],
+    "alpha_us": 25.3,
+    "busbw_GBps": 3.9343,
+    "fit_max_rel_err": 0.2257,
+    "source": "results/linkbw/linkbw_gpus01.json"
+   }
+  },
+  "reduce-scatter": {
+   "2@s1": {
+    "size": [
+     4096,
+     16384,
+     65536,
+     262144,
+     1048576,
+     4194304,
+     16777216,
+     67108864,
+     268435456
+    ],
+    "t_us": [
+     43.002,
+     44.135,
+     42.124,
+     78.977,
+     186.209,
+     692.007,
+     2672.005,
+     10613.279,
+     41790.992
+    ],
+    "alpha_us": 38.406,
+    "busbw_GBps": 3.2691,
+    "fit_max_rel_err": 0.1497,
+    "source": "results/linkbw/linkbw_gpus01.json"
+   }
+  },
+  "all-reduce": {
+   "2@s1": {
+    "size": [
+     4096,
+     16384,
+     65536,
+     262144,
+     1048576,
+     4194304,
+     16777216,
+     67108864,
+     268435456
+    ],
+    "t_us": [
+     24.487,
+     25.541,
+     61.699,
+     105.86,
+     295.271,
+     1084.469,
+     4273.774,
+     17039.561,
+     67718.991
+    ],
+    "alpha_us": 24.375,
+    "busbw_GBps": 3.8244,
+    "fit_max_rel_err": 0.3272,
+    "source": "results/linkbw/linkbw_gpus01.json"
+   }
+  },
+  "collective-permute": {
+   "2@s1": {
+    "size": [
+     4096,
+     16384,
+     65536,
+     262144,
+     1048576,
+     4194304,
+     16777216,
+     67108864,
+     268435456
+    ],
+    "t_us": [
+     34.166,
+     20.088,
+     33.436,
+     124.027,
+     314.024,
+     1038.062,
+     3631.473,
+     14574.328,
+     58282.259
+    ],
+    "alpha_us": 20.859,
+    "busbw_GBps": 4.2862,
+    "fit_max_rel_err": 0.3615,
+    "source": "results/linkbw/linkbw_gpus01.json"
+   }
+  }
+ },
+ "source": [
+  "results/linkbw/linkbw_gpus01.json"
+ ],
+ "note": "t_us are differential per-collective times measured through JAX/XLA (bench/collective_bw.py); sizes use the nccl-tests convention"
+}
