@@ -1,75 +1,138 @@
 # tiny-npu-mlir
 
 An end-to-end MLIR compiler (C++, upstream MLIR) for a small accelerator whose
-defining constraint is a tiny on-chip SRAM in front of DRAM:
+defining constraint is a tiny on-chip SRAM in front of DRAM, with a
+functional + cycle + energy simulator and a differential bisector that tells a
+compiler bug from a numerics problem.
 
 ```
-DRAM (memref space 0) <--async DMA--> SRAM (memref space 1) --> MAC array / vector unit
+DRAM (memref space 0) --async DMA--> SRAM (memref space 1) --> MAC array (npu.matmul)
+                                                          \--> vector unit (npu.ewise)
 ```
 
-Goal: take real model blocks (Llama / Qwen / MoE sub-blocks) from
-StableHLO/Linalg down to an instruction stream, plan every byte of SRAM
-statically, run the result on a cycle + energy simulator, check it numerically
-against an FP32 reference, and use that loop for HW/SW design-space
-exploration (SRAM size x bit width x energy).
+```
+linalg on DRAM memrefs ──-npu-lower-linalg──> tiled npu ops (DMA + matmul + ewise)
+                       ──-npu-plan-sram────> every SRAM byte placed statically
+                       ──npu-sim───────────> outputs, per-op probes, cycles, energy, races
+                       ──diff_bisector.py──> first wrong op, vs a JAX reference (CPU/GPU/TPU)
+```
 
 ## Status
 
 | Piece | State |
 |---|---|
-| `npu` dialect (ODS): `dma_start` / `wait` / `matmul` / `sram_view`, `!npu.token` | done, verifiers tested |
-| `-npu-plan-sram`: live ranges + greedy-by-size best-fit placement | done, tested (incl. mutation checks) |
-| Linalg -> tiled `npu` ops with double-buffered DMA | next |
-| Instruction-stream emission + C++ cycle/energy simulator | planned |
-| StableHLO front end, rematerialization under SRAM pressure | planned |
-| Per-op differential bisection against an FP32 reference | planned |
-| Design-space exploration report | planned |
+| `npu` dialect (ODS): `dma_start`/`wait`/`matmul`/`ewise`/`sram_view`/`probe`, `!npu.token` | done, verifier tests |
+| `-npu-lower-linalg`: matmul -> M/N/K tiles, ping/pong double-buffered K loop, on-chip zero init; all-parallel `linalg.generic`/`fill` -> row-tiled `npu.ewise`, loop-invariant operands hoisted | done |
+| `-npu-plan-sram`: live ranges (loops, async DMA tokens through `scf.for` iter_args, ping/pong `select`) + greedy-by-size best-fit | done, mutation-checked tests |
+| `npu-sim`: real data (APFloat element types), DMA/MAC/vector timing, energy, deferred DMA completion, byte-exact race detector | done |
+| `bisect/diff_bisector.py`: local / global / float-model comparison per op, linear and bisection modes, fault injection | done |
+| `benchmarks/run_dse_sweep.py`: SRAM size x precision x tokens on a real Qwen3 MLP block | done (see results) |
+| StableHLO front end, rematerialization, column tiling of wide elementwise ops, leakage in the energy model | not done |
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the plan and milestones.
+## Where it runs
 
-## The SRAM planner
+The compiler and simulator are host C++; the reference used by the bisector
+is JAX and runs on whatever backend JAX has.
 
-`-npu-plan-sram` turns every `memref.alloc` in SRAM into `npu.sram_view [offset]`.
+| | builds | lit | pytest (JAX reference backends) |
+|---|---|---|---|
+| x86 + RTX 5090 (sm_120), LLVM `80017ba18d8c` with assertions | yes (ninja) | 9/9 | 21/21 (cpu + gpu, incl. a real Qwen3-0.6B layer) |
+| x86 + RTX 3090 (sm_86), LLVM 24 release build | yes (make) | 9/9 | 20/20 + 1 skipped (no Qwen weights cached; cpu + gpu) |
+| TPU | - | - | not verified: the reference only uses `jax.devices(backend)`, but no TPU was available |
 
-* **Live range** = alloc .. last use. A use inside a nested region counts as a
-  use of the enclosing op in the alloc's block, so a buffer used in a loop is
-  live for the whole loop (the next iteration reads it again). A buffer given
-  to `npu.dma_start` is live until every user of the DMA token (the `wait`),
-  not just until the DMA is issued.
-* **Placement**: greedy by size, best-fit into holes between already placed
-  buffers whose live ranges overlap; offsets aligned (default 64 B).
-* **Reports** on the function: `npu.sram_peak` (bytes the placement uses) and
-  `npu.sram_live_max` (max live bytes at any program point, a lower bound for
+## The SRAM planner (`-npu-plan-sram`)
+
+Every `memref.alloc` in memory space 1 becomes `npu.sram_view [offset]`.
+
+* **Live range** = alloc .. last use. A use inside a nested region counts as
+  a use of the enclosing op in the alloc's block (a buffer used in a loop is
+  live for the whole loop). Buffers are followed through every op that hands
+  back a memref (views, `arith.select` of ping/pong buffers). A buffer given
+  to `npu.dma_start` is live until every user of the DMA token, followed
+  through `scf.for` iter_args and results (the wait in the next iteration or
+  after the loop).
+* **Placement**: greedy by size, best fit into holes, 64 B alignment.
+* **Reports**: `npu.sram_peak` and `npu.sram_live_max` (a lower bound for
   any placement).
 * **Errors**: over capacity (lists what is live at the worst point); a DMA
-  token that escapes the loop iteration owning its buffer (a use-after-reuse
-  race that would otherwise be silent).
+  token escaping the loop iteration that owns its buffer.
 
-```mlir
-// before
-%big  = memref.alloc() : memref<4096xi8, 1>
-...
-// after -npu-plan-sram
-func.func @f(...) attributes {npu.sram_live_max = 5120 : i64, npu.sram_peak = 5120 : i64} {
-  %0 = npu.sram_view [0] : memref<4096xi8, 1>
-```
+## The simulator (`npu-sim`)
 
-## Build
+* Interprets the planned IR (scf, arith, math, memref views, npu ops) on real
+  bytes; floats of any MLIR float type go through `APFloat`.
+* Timing: in-order issue; one DMA engine (bandwidth + latency) running
+  asynchronously; the MAC array and vector unit block. Energy counters per
+  MAC / vector op / SRAM byte / DRAM byte (defaults from Horowitz, ISSCC 2014,
+  45 nm; all parameters in a JSON config).
+* **A DMA's data lands at its completion time, not at issue.** A compute op
+  that runs before an un-waited DMA finished reads stale bytes, as on real
+  hardware, so a missing barrier produces wrong numbers, not just a warning.
+* **Race detector**: any access overlapping a DMA that the program has not
+  waited on is reported with exact byte ranges (strided views are compared
+  row by row, not by bounding box), whether or not the timing happened to be
+  benign.
 
-Needs an LLVM/MLIR build tree (tested against upstream `80017ba18d8c`, Oct 2026).
+## The differential bisector
+
+For every op the simulator dumps the op's output (`npu.probe`):
+
+* **local**: the NPU output vs the reference op evaluated on the NPU's own
+  inputs (same integer / float semantics; integer ops must match bit for
+  bit). The first local failure is a compiler bug in that op.
+* **global**: vs the reference chain.
+* **fp**: vs a float64 model without quantization (cosine). A collapse here
+  while every local check passes is a numerics problem, not a compiler bug.
+
+Measured on layer 0 of Qwen3-0.6B (D=1024, F=3072, 16 tokens), reference on
+the RTX 5090 (`results/bisect/*.txt`, ~3.5 s each):
+
+| scenario | verdict |
+|---|---|
+| int8 W8A8, correct compiler | all ops correct; output cosine vs float model 0.99675 |
+| f16, correct compiler | all ops correct; cosine 1.00000 |
+| `fault=drop-wait` (pipelined K loop skips its wait) | root cause `gate_acc`; 10,896 stale SRAM reads reported |
+| `fault=tile-bound` (M loop stops one tile early) | root cause `gate_acc` |
+| int8 without clamp, activation scales calibrated 4x too small | compiler correct (all local checks pass); accuracy collapses at `qx` (cosine 0.732) |
+| `--mode bisect`, drop-wait | same root cause in 7 simulator runs (one probe each) |
+
+The differential check also found a bug in the simulator itself while this
+was being built: `env[result] = env[source]` on an `llvm::DenseMap` can read a
+dangling reference when inserting `result` rehashes the map (C++17 evaluates
+the right side first). It showed up as one DMA copying 1 byte instead of
+1024, only for IR with a particular number of SSA values. The simulator now
+also refuses DMAs whose source and destination shapes differ.
+
+## Design-space sweep
+
+`benchmarks/run_dse_sweep.py` compiles and simulates the Qwen3-0.6B MLP block
+for every SRAM size x precision x token count; results in `results/dse/`
+(see [docs/dse.md](docs/dse.md) for the numbers and what they do and do not
+say).
+
+## Build and test
 
 ```sh
 cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DMLIR_DIR=$LLVM_BUILD/lib/cmake/mlir \
-  -DLLVM_EXTERNAL_LIT=$LLVM_BUILD/bin/llvm-lit
-ninja -C build check-npu
+  -DMLIR_DIR=$LLVM_BUILD/lib/cmake/mlir -DLLVM_EXTERNAL_LIT=$LLVM_BUILD/bin/llvm-lit
+ninja -C build check-npu                       # lit: dialect, planner, lowering, simulator
+pip install "jax[cuda12]" numpy pytest safetensors ml_dtypes matplotlib
+NPU_BIN=build/bin python -m pytest python/tests # end to end, every JAX backend found
+QWEN_DIR=/path/to/Qwen3-0.6B NPU_BIN=build/bin python -m pytest python/tests  # + real weights
+python bisect/diff_bisector.py --dtype int8 --fault drop-wait
 ```
 
 ## Layout
 
 ```
-include/npu/   NpuOps.td (dialect, types, ops), Passes.td
-lib/           NpuDialect.cpp (verifiers), PlanSram.cpp
-tools/npu-opt  mlir-opt style driver
-test/          lit + FileCheck tests (Dialect/, PlanSram/)
+include/npu/        NpuOps.td (dialect, types, ops), Passes.td, Sim/Simulator.h
+lib/                NpuDialect.cpp (verifiers), PlanSram.cpp, LowerLinalg.cpp, Sim/
+tools/npu-opt       mlir-opt style driver
+tools/npu-sim       simulator CLI
+python/tiny_npu     model generator (linalg MLIR + JAX reference), pipeline driver
+bisect/             differential bisector
+benchmarks/         design-space sweep
+test/               lit + FileCheck (Dialect, PlanSram, Lower, Sim)
+python/tests        pytest end to end
+results/            measured outputs referenced above
 ```

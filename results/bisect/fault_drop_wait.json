@@ -1,0 +1,402 @@
+{
+ "rows": [
+  {
+   "op": "qx",
+   "kind": "ewise",
+   "dtype": "i8",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "mismatch": 0,
+    "ok": true
+   },
+   "global_cos": 1.0,
+   "fp_cos": 0.9989171626390129
+  },
+  {
+   "op": "gate_acc",
+   "kind": "matmul",
+   "dtype": "i32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 188007.0,
+    "nan": 0,
+    "mismatch": 49152,
+    "ok": false
+   },
+   "global_cos": 0.39468716577078844,
+   "fp_cos": 0.3455474891239553
+  },
+  {
+   "op": "gate",
+   "kind": "ewise",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "rel": 0.0,
+    "max_ulp": 0,
+    "ok": true
+   },
+   "global_cos": 0.34550745645563713,
+   "fp_cos": 0.3455474888073641
+  },
+  {
+   "op": "up_acc",
+   "kind": "matmul",
+   "dtype": "i32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 95647.0,
+    "nan": 0,
+    "mismatch": 49150,
+    "ok": false
+   },
+   "global_cos": 0.4124683798134174,
+   "fp_cos": 0.4062598261279924
+  },
+  {
+   "op": "up",
+   "kind": "ewise",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "rel": 0.0,
+    "max_ulp": 0,
+    "ok": true
+   },
+   "global_cos": 0.40651854839893636,
+   "fp_cos": 0.40625982611502
+  },
+  {
+   "op": "h",
+   "kind": "ewise",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 3.814697265625e-06,
+    "nan": 0,
+    "rel": 6.048116297244497e-09,
+    "max_ulp": 4,
+    "ok": true
+   },
+   "global_cos": 0.0785704732526094,
+   "fp_cos": 0.07858144460851013
+  },
+  {
+   "op": "qh",
+   "kind": "ewise",
+   "dtype": "i8",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "mismatch": 0,
+    "ok": true
+   },
+   "global_cos": 0.2185260261700334,
+   "fp_cos": 0.21925065324018145
+  },
+  {
+   "op": "down_acc",
+   "kind": "matmul",
+   "dtype": "i32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 277750.0,
+    "nan": 0,
+    "mismatch": 16384,
+    "ok": false
+   },
+   "global_cos": 0.09598928470304578,
+   "fp_cos": 0.10878141666802492
+  },
+  {
+   "op": "y",
+   "kind": "ewise",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "rel": 0.0,
+    "max_ulp": 0,
+    "ok": true
+   },
+   "global_cos": 0.10844546803278723,
+   "fp_cos": 0.10878141624980774
+  }
+ ],
+ "root": "gate_acc",
+ "fp_root": "gate_acc",
+ "regions": {
+  "qx": {
+   "lines": [
+    1,
+    43
+   ],
+   "sram": [
+    [
+     0,
+     "16x1024xf32, 1"
+    ],
+    [
+     65536,
+     "16x1024xi8, 1"
+    ]
+   ]
+  },
+  "gate_acc": {
+   "lines": [
+    44,
+    81
+   ],
+   "sram": [
+    [
+     0,
+     "16x64xi32, 1"
+    ],
+    [
+     12288,
+     "16x64xi8, 1"
+    ],
+    [
+     4096,
+     "64x64xi8, 1"
+    ],
+    [
+     13312,
+     "16x64xi8, 1"
+    ],
+    [
+     8192,
+     "64x64xi8, 1"
+    ]
+   ]
+  },
+  "gate": {
+   "lines": [
+    82,
+    100
+   ],
+   "sram": [
+    [
+     0,
+     "16x3072xi32, 1"
+    ],
+    [
+     393216,
+     "3072xf32, 1"
+    ],
+    [
+     196608,
+     "16x3072xf32, 1"
+    ]
+   ]
+  },
+  "up_acc": {
+   "lines": [
+    101,
+    138
+   ],
+   "sram": [
+    [
+     0,
+     "16x64xi32, 1"
+    ],
+    [
+     12288,
+     "16x64xi8, 1"
+    ],
+    [
+     4096,
+     "64x64xi8, 1"
+    ],
+    [
+     13312,
+     "16x64xi8, 1"
+    ],
+    [
+     8192,
+     "64x64xi8, 1"
+    ]
+   ]
+  },
+  "up": {
+   "lines": [
+    139,
+    157
+   ],
+   "sram": [
+    [
+     0,
+     "16x3072xi32, 1"
+    ],
+    [
+     393216,
+     "3072xf32, 1"
+    ],
+    [
+     196608,
+     "16x3072xf32, 1"
+    ]
+   ]
+  },
+  "h": {
+   "lines": [
+    158,
+    178
+   ],
+   "sram": [
+    [
+     0,
+     "16x3072xf32, 1"
+    ],
+    [
+     196608,
+     "16x3072xf32, 1"
+    ],
+    [
+     393216,
+     "16x3072xf32, 1"
+    ]
+   ]
+  },
+  "qh": {
+   "lines": [
+    179,
+    196
+   ],
+   "sram": [
+    [
+     0,
+     "16x3072xf32, 1"
+    ],
+    [
+     196608,
+     "16x3072xi8, 1"
+    ]
+   ]
+  },
+  "down_acc": {
+   "lines": [
+    197,
+    234
+   ],
+   "sram": [
+    [
+     0,
+     "16x64xi32, 1"
+    ],
+    [
+     12288,
+     "16x64xi8, 1"
+    ],
+    [
+     4096,
+     "64x64xi8, 1"
+    ],
+    [
+     13312,
+     "16x64xi8, 1"
+    ],
+    [
+     8192,
+     "64x64xi8, 1"
+    ]
+   ]
+  },
+  "y": {
+   "lines": [
+    235,
+    253
+   ],
+   "sram": [
+    [
+     0,
+     "16x1024xi32, 1"
+    ],
+    [
+     131072,
+     "1024xf32, 1"
+    ],
+    [
+     65536,
+     "16x1024xf32, 1"
+    ]
+   ]
+  }
+ },
+ "stats": {
+  "cycles": 518157,
+  "dma_count": 4736,
+  "dram_bytes": 14118912,
+  "energy_pj": {
+   "dram": 2259025920,
+   "mac": 34728837.12000109,
+   "sram": 117780480,
+   "total": 2412360990.720001,
+   "vec": 825753.6000000001
+  },
+  "hw": {
+   "dmaBytesPerCycle": 32,
+   "dmaLatency": 200,
+   "freqGHz": 1,
+   "issueCycles": 1,
+   "macFillCycles": 64,
+   "macsPerCycleF16": 256,
+   "macsPerCycleF32": 64,
+   "macsPerCycleInt8": 1024,
+   "pjDramByte": 160,
+   "pjMacF16": 1.5,
+   "pjMacF32": 4.6,
+   "pjMacInt8": 0.23,
+   "pjSramByte": 2.5,
+   "pjVecOp": 0.9,
+   "sramBytes": 1048576,
+   "vectorLanes": 64
+  },
+  "macs": 150994944,
+  "race_count": 5032224,
+  "races": [
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #2 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":57:13)) that was not waited on (data had not arrived: stale read)",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #3 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":59:13)) that was not waited on (data had not arrived: stale read)",
+   "npu.dma_start writes at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":70:15): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #2 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":57:13)) that was not waited on",
+   "npu.dma_start writes at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":72:15): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #3 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":59:13)) that was not waited on",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 1024 bytes [13312, 14336) of SRAM/DRAM buffer overlap DMA #4 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":70:15)) that was not waited on (data had not arrived: stale read)",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 4096 bytes [8192, 12288) of SRAM/DRAM buffer overlap DMA #5 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":72:15)) that was not waited on (data had not arrived: stale read)",
+   "npu.dma_start writes at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":70:15): 1024 bytes [13312, 14336) of SRAM/DRAM buffer overlap DMA #4 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":70:15)) that was not waited on",
+   "npu.dma_start writes at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":72:15): 4096 bytes [8192, 12288) of SRAM/DRAM buffer overlap DMA #5 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":72:15)) that was not waited on",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #2 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":57:13)) that was not waited on",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #3 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":59:13)) that was not waited on (data had not arrived: stale read)",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #6 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":70:15)) that was not waited on (data had not arrived: stale read)",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #7 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":72:15)) that was not waited on (data had not arrived: stale read)",
+   "npu.dma_start writes at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":70:15): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #2 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":57:13)) that was not waited on",
+   "npu.dma_start writes at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":70:15): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #6 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":70:15)) that was not waited on",
+   "npu.dma_start writes at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":72:15): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #3 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":59:13)) that was not waited on",
+   "npu.dma_start writes at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":72:15): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #7 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":72:15)) that was not waited on",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 1024 bytes [13312, 14336) of SRAM/DRAM buffer overlap DMA #4 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":70:15)) that was not waited on",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 4096 bytes [8192, 12288) of SRAM/DRAM buffer overlap DMA #5 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":72:15)) that was not waited on (data had not arrived: stale read)",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 1024 bytes [13312, 14336) of SRAM/DRAM buffer overlap DMA #8 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":70:15)) that was not waited on (data had not arrived: stale read)",
+   "npu.matmul reads at loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":73:9): 4096 bytes [8192, 12288) of SRAM/DRAM buffer overlap DMA #9 (loc(\"/tmp/npu_mve3w5n5/lowered.mlir\":72:15)) that was not waited on (data had not arrived: stale read)"
+  ],
+  "sram_read_bytes": 32993280,
+  "sram_write_bytes": 14118912,
+  "stale_reads": 10896,
+  "time_us": 518.157,
+  "unwaited_dmas": 4384,
+  "util": {
+   "dma": 0.851510256543866,
+   "mac": 0.5691556806141768,
+   "vec": 0.027667290029855816
+  },
+  "vec_ops": 917504
+ },
+ "sim_runs": 1,
+ "sim_seconds": 0.5853073596954346,
+ "seconds": 3.4270236492156982
+}

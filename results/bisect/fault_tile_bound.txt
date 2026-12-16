@@ -1,0 +1,21 @@
+$ python bisect/diff_bisector.py --dtype int8 --tokens 32 --tile 16 64 64 --fault tile-bound --weights $QWEN_DIR --backend gpu
+ # op         kind   dtype local     max_abs  mismatch/rel  global_cos    fp_cos
+ 0 qx         ewise  i8   ok              0             0    1.000000   0.99884
+ 1 gate_acc   matmul i32  FAIL    3.414e+04     4.915e+04    0.714942   0.71717
+ 2 gate       ewise  f32  ok              0             0    0.718065   0.71717
+ 3 up_acc     matmul i32  FAIL    3.213e+04     4.915e+04    0.708109   0.70751
+ 4 up         ewise  f32  ok              0             0    0.708206   0.70751
+ 5 h          ewise  f32  ok      1.907e-06     1.227e-07    0.764914   0.76352
+ 6 qh         ewise  i8   ok              0             0    0.764848   0.76296
+ 7 down_acc   matmul i32  FAIL            1     1.638e+04    0.756647   0.75193
+ 8 y          ewise  f32  ok              0             0    0.754160   0.75193
+simulator runs: 1
+cycles: 765248  races: 0 (stale reads: 0)  DRAM bytes: 15953920
+ROOT CAUSE (compiler/hardware-model bug): op 'gate_acc' is wrong even on correct inputs
+  lowered IR lines 46-84
+  SRAM view @ 0: memref<16x64xi32, 1>
+  SRAM view @ 12288: memref<16x64xi8, 1>
+  SRAM view @ 4096: memref<64x64xi8, 1>
+  SRAM view @ 13312: memref<16x64xi8, 1>
+  SRAM view @ 8192: memref<64x64xi8, 1>
+bisector wall time: 3.58 s

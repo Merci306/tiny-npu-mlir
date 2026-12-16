@@ -51,6 +51,9 @@ static cl::opt<std::string> configPath("config", cl::desc("Hardware config JSON"
 static cl::opt<std::string> statsPath("stats-file",
                                       cl::desc("Write stats JSON here (default: stdout)"),
                                       cl::init(""));
+static cl::opt<std::string> probeOnly("probe-only",
+                                      cl::desc("Only dump the probe with this tag"),
+                                      cl::init(""));
 static cl::opt<bool> failOnRace("fail-on-race",
                                 cl::desc("Exit with 2 if a DMA race was seen"),
                                 cl::init(false));
@@ -141,7 +144,7 @@ int main(int argc, char **argv) {
   }
 
   npu::sim::RunResult result;
-  if (failed(npu::sim::simulate(fn, cfg, args, result, !probeDir.empty())))
+  if (failed(npu::sim::simulate(fn, cfg, args, result, !probeDir.empty(), probeOnly)))
     return 1;
 
   if (!outDir.empty()) {

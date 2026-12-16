@@ -1,0 +1,381 @@
+{
+ "rows": [
+  {
+   "op": "qx",
+   "kind": "ewise",
+   "dtype": "i8",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "mismatch": 0,
+    "ok": true
+   },
+   "global_cos": 1.0,
+   "fp_cos": 0.9988447897393858
+  },
+  {
+   "op": "gate_acc",
+   "kind": "matmul",
+   "dtype": "i32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 34136.0,
+    "nan": 0,
+    "mismatch": 49149,
+    "ok": false
+   },
+   "global_cos": 0.714941790059858,
+   "fp_cos": 0.7171690396370441
+  },
+  {
+   "op": "gate",
+   "kind": "ewise",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "rel": 0.0,
+    "max_ulp": 0,
+    "ok": true
+   },
+   "global_cos": 0.7180645247471987,
+   "fp_cos": 0.7171690396388918
+  },
+  {
+   "op": "up_acc",
+   "kind": "matmul",
+   "dtype": "i32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 32130.0,
+    "nan": 0,
+    "mismatch": 49147,
+    "ok": false
+   },
+   "global_cos": 0.7081092401285559,
+   "fp_cos": 0.7075112068927409
+  },
+  {
+   "op": "up",
+   "kind": "ewise",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "rel": 0.0,
+    "max_ulp": 0,
+    "ok": true
+   },
+   "global_cos": 0.7082060748408465,
+   "fp_cos": 0.7075112068989782
+  },
+  {
+   "op": "h",
+   "kind": "ewise",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 1.9073486328125e-06,
+    "nan": 0,
+    "rel": 1.227183513820326e-07,
+    "max_ulp": 4,
+    "ok": true
+   },
+   "global_cos": 0.7649140480502754,
+   "fp_cos": 0.7635219367232796
+  },
+  {
+   "op": "qh",
+   "kind": "ewise",
+   "dtype": "i8",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "mismatch": 0,
+    "ok": true
+   },
+   "global_cos": 0.7648482123192898,
+   "fp_cos": 0.7629581425860751
+  },
+  {
+   "op": "down_acc",
+   "kind": "matmul",
+   "dtype": "i32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 1.0,
+    "nan": 0,
+    "mismatch": 16384,
+    "ok": false
+   },
+   "global_cos": 0.7566468917233758,
+   "fp_cos": 0.7519257929990205
+  },
+  {
+   "op": "y",
+   "kind": "ewise",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "rel": 0.0,
+    "max_ulp": 0,
+    "ok": true
+   },
+   "global_cos": 0.754160491671117,
+   "fp_cos": 0.7519257930186363
+  }
+ ],
+ "root": "gate_acc",
+ "fp_root": "gate_acc",
+ "regions": {
+  "qx": {
+   "lines": [
+    1,
+    45
+   ],
+   "sram": [
+    [
+     0,
+     "32x1024xf32, 1"
+    ],
+    [
+     131072,
+     "32x1024xi8, 1"
+    ]
+   ]
+  },
+  "gate_acc": {
+   "lines": [
+    46,
+    84
+   ],
+   "sram": [
+    [
+     0,
+     "16x64xi32, 1"
+    ],
+    [
+     12288,
+     "16x64xi8, 1"
+    ],
+    [
+     4096,
+     "64x64xi8, 1"
+    ],
+    [
+     13312,
+     "16x64xi8, 1"
+    ],
+    [
+     8192,
+     "64x64xi8, 1"
+    ]
+   ]
+  },
+  "gate": {
+   "lines": [
+    85,
+    103
+   ],
+   "sram": [
+    [
+     0,
+     "32x3072xi32, 1"
+    ],
+    [
+     786432,
+     "3072xf32, 1"
+    ],
+    [
+     393216,
+     "32x3072xf32, 1"
+    ]
+   ]
+  },
+  "up_acc": {
+   "lines": [
+    104,
+    142
+   ],
+   "sram": [
+    [
+     0,
+     "16x64xi32, 1"
+    ],
+    [
+     12288,
+     "16x64xi8, 1"
+    ],
+    [
+     4096,
+     "64x64xi8, 1"
+    ],
+    [
+     13312,
+     "16x64xi8, 1"
+    ],
+    [
+     8192,
+     "64x64xi8, 1"
+    ]
+   ]
+  },
+  "up": {
+   "lines": [
+    143,
+    161
+   ],
+   "sram": [
+    [
+     0,
+     "32x3072xi32, 1"
+    ],
+    [
+     786432,
+     "3072xf32, 1"
+    ],
+    [
+     393216,
+     "32x3072xf32, 1"
+    ]
+   ]
+  },
+  "h": {
+   "lines": [
+    162,
+    184
+   ],
+   "sram": [
+    [
+     0,
+     "16x3072xf32, 1"
+    ],
+    [
+     196608,
+     "16x3072xf32, 1"
+    ],
+    [
+     393216,
+     "16x3072xf32, 1"
+    ]
+   ]
+  },
+  "qh": {
+   "lines": [
+    185,
+    202
+   ],
+   "sram": [
+    [
+     0,
+     "32x3072xf32, 1"
+    ],
+    [
+     393216,
+     "32x3072xi8, 1"
+    ]
+   ]
+  },
+  "down_acc": {
+   "lines": [
+    203,
+    241
+   ],
+   "sram": [
+    [
+     0,
+     "16x64xi32, 1"
+    ],
+    [
+     12288,
+     "16x64xi8, 1"
+    ],
+    [
+     4096,
+     "64x64xi8, 1"
+    ],
+    [
+     13312,
+     "16x64xi8, 1"
+    ],
+    [
+     8192,
+     "64x64xi8, 1"
+    ]
+   ]
+  },
+  "y": {
+   "lines": [
+    242,
+    260
+   ],
+   "sram": [
+    [
+     0,
+     "32x1024xi32, 1"
+    ],
+    [
+     262144,
+     "1024xf32, 1"
+    ],
+    [
+     131072,
+     "32x1024xf32, 1"
+    ]
+   ]
+  }
+ },
+ "stats": {
+  "cycles": 765248,
+  "dma_count": 4739,
+  "dram_bytes": 15953920,
+  "energy_pj": {
+   "dram": 2552627200,
+   "mac": 34728837.12000109,
+   "sram": 126955520,
+   "total": 2715859845.120001,
+   "vec": 1548288.0000000005
+  },
+  "hw": {
+   "dmaBytesPerCycle": 32,
+   "dmaLatency": 200,
+   "freqGHz": 1,
+   "issueCycles": 1,
+   "macFillCycles": 64,
+   "macsPerCycleF16": 256,
+   "macsPerCycleF32": 64,
+   "macsPerCycleInt8": 1024,
+   "pjDramByte": 160,
+   "pjMacF16": 1.5,
+   "pjMacF32": 4.6,
+   "pjMacInt8": 0.23,
+   "pjSramByte": 2.5,
+   "pjVecOp": 0.9,
+   "sramBytes": 1048576,
+   "vectorLanes": 64
+  },
+  "macs": 150994944,
+  "race_count": 0,
+  "races": [],
+  "sram_read_bytes": 34828288,
+  "sram_write_bytes": 15953920,
+  "stale_reads": 0,
+  "time_us": 765.248,
+  "unwaited_dmas": 0,
+  "util": {
+   "dma": 0.6515012126787656,
+   "mac": 0.3853809483984277,
+   "vec": 0.035125867692565024
+  },
+  "vec_ops": 1720320
+ },
+ "sim_runs": 1,
+ "sim_seconds": 0.5734612941741943,
+ "seconds": 3.584609031677246
+}

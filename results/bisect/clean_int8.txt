@@ -1,0 +1,15 @@
+$ python bisect/diff_bisector.py --dtype int8 --tokens 16 --weights $QWEN_DIR --backend gpu
+ # op         kind   dtype local     max_abs  mismatch/rel  global_cos    fp_cos
+ 0 qx         ewise  i8   ok              0             0    1.000000   0.99892
+ 1 gate_acc   matmul i32  ok              0             0    1.000000   0.99885
+ 2 gate       ewise  f32  ok              0             0    1.000000   0.99885
+ 3 up_acc     matmul i32  ok              0             0    1.000000   0.99855
+ 4 up         ewise  f32  ok              0             0    1.000000   0.99855
+ 5 h          ewise  f32  ok      1.907e-06     1.227e-07    1.000000   0.99736
+ 6 qh         ewise  i8   ok              0             0    1.000000   0.99662
+ 7 down_acc   matmul i32  ok              0             0    1.000000   0.99675
+ 8 y          ewise  f32  ok              0             0    1.000000   0.99675
+simulator runs: 1
+cycles: 694957  races: 0 (stale reads: 0)  DRAM bytes: 14118912
+no divergence found
+bisector wall time: 3.52 s

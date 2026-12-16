@@ -1,0 +1,249 @@
+{
+ "rows": [
+  {
+   "op": "gate",
+   "kind": "matmul",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 5.7220458984375e-06,
+    "nan": 0,
+    "rel": 5.199537899735057e-07,
+    "max_ulp": 9232384,
+    "ok": true
+   },
+   "global_cos": 0.9999999999999761,
+   "fp_cos": 0.9999999777168324
+  },
+  {
+   "op": "up",
+   "kind": "matmul",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 2.6226043701171875e-06,
+    "nan": 0,
+    "rel": 5.321420575475837e-07,
+    "max_ulp": 70016,
+    "ok": true
+   },
+   "global_cos": 0.9999999999999786,
+   "fp_cos": 0.9999999790840743
+  },
+  {
+   "op": "h",
+   "kind": "ewise",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 1.9073486328125e-06,
+    "nan": 0,
+    "rel": 1.2111369614838463e-07,
+    "max_ulp": 4,
+    "ok": true
+   },
+   "global_cos": 0.9999999999999453,
+   "fp_cos": 0.9999999542608711
+  },
+  {
+   "op": "h16",
+   "kind": "ewise",
+   "dtype": "f16",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 0.0,
+    "nan": 0,
+    "rel": 0.0,
+    "ok": true
+   },
+   "global_cos": 0.9999999998501559,
+   "fp_cos": 0.999999933996135
+  },
+  {
+   "op": "y",
+   "kind": "matmul",
+   "dtype": "f32",
+   "local": {
+    "shape_ok": true,
+    "max_abs": 6.67572021484375e-06,
+    "nan": 0,
+    "rel": 4.4071451659472735e-07,
+    "max_ulp": 56087,
+    "ok": true
+   },
+   "global_cos": 0.9999999998504715,
+   "fp_cos": 0.9999999368054484
+  }
+ ],
+ "root": null,
+ "fp_root": null,
+ "regions": {
+  "gate": {
+   "lines": [
+    1,
+    55
+   ],
+   "sram": [
+    [
+     16384,
+     "16x64xf32, 1"
+    ],
+    [
+     20480,
+     "16x64xf16, 1"
+    ],
+    [
+     0,
+     "64x64xf16, 1"
+    ],
+    [
+     22528,
+     "16x64xf16, 1"
+    ],
+    [
+     8192,
+     "64x64xf16, 1"
+    ]
+   ]
+  },
+  "up": {
+   "lines": [
+    56,
+    94
+   ],
+   "sram": [
+    [
+     16384,
+     "16x64xf32, 1"
+    ],
+    [
+     20480,
+     "16x64xf16, 1"
+    ],
+    [
+     0,
+     "64x64xf16, 1"
+    ],
+    [
+     22528,
+     "16x64xf16, 1"
+    ],
+    [
+     8192,
+     "64x64xf16, 1"
+    ]
+   ]
+  },
+  "h": {
+   "lines": [
+    95,
+    115
+   ],
+   "sram": [
+    [
+     0,
+     "16x3072xf32, 1"
+    ],
+    [
+     196608,
+     "16x3072xf32, 1"
+    ],
+    [
+     393216,
+     "16x3072xf32, 1"
+    ]
+   ]
+  },
+  "h16": {
+   "lines": [
+    116,
+    129
+   ],
+   "sram": [
+    [
+     0,
+     "16x3072xf32, 1"
+    ],
+    [
+     196608,
+     "16x3072xf16, 1"
+    ]
+   ]
+  },
+  "y": {
+   "lines": [
+    130,
+    168
+   ],
+   "sram": [
+    [
+     16384,
+     "16x64xf32, 1"
+    ],
+    [
+     20480,
+     "16x64xf16, 1"
+    ],
+    [
+     0,
+     "64x64xf16, 1"
+    ],
+    [
+     22528,
+     "16x64xf16, 1"
+    ],
+    [
+     8192,
+     "64x64xf16, 1"
+    ]
+   ]
+  }
+ },
+ "stats": {
+  "cycles": 1078086,
+  "dma_count": 4725,
+  "dram_bytes": 24936448,
+  "energy_pj": {
+   "dram": 3989831680,
+   "mac": 226492416,
+   "sram": 171868160,
+   "total": 4388560896,
+   "vec": 368639.9999999997
+  },
+  "hw": {
+   "dmaBytesPerCycle": 32,
+   "dmaLatency": 200,
+   "freqGHz": 1,
+   "issueCycles": 1,
+   "macFillCycles": 64,
+   "macsPerCycleF16": 256,
+   "macsPerCycleF32": 64,
+   "macsPerCycleInt8": 1024,
+   "pjDramByte": 160,
+   "pjMacF16": 1.5,
+   "pjMacF32": 4.6,
+   "pjMacInt8": 0.23,
+   "pjSramByte": 2.5,
+   "pjVecOp": 0.9,
+   "sramBytes": 1048576,
+   "vectorLanes": 64
+  },
+  "macs": 150994944,
+  "race_count": 0,
+  "races": [],
+  "sram_read_bytes": 43810816,
+  "sram_write_bytes": 24936448,
+  "stale_reads": 0,
+  "time_us": 1078.086,
+  "unwaited_dmas": 0,
+  "util": {
+   "dma": 0.7228217414937212,
+   "mac": 0.6838786516103539,
+   "vec": 0.0059364466285621
+  },
+  "vec_ops": 409600
+ },
+ "sim_runs": 1,
+ "sim_seconds": 0.8467886447906494,
+ "seconds": 5.4975950717926025
+}

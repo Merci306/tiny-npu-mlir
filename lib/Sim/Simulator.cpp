@@ -318,8 +318,8 @@ struct Dma {
 
 class Machine {
 public:
-  Machine(const HwConfig &cfg, RunResult &out, bool probes)
-      : cfg(cfg), out(out), wantProbes(probes) {}
+  Machine(const HwConfig &cfg, RunResult &out, bool probes, StringRef only)
+      : cfg(cfg), out(out), wantProbes(probes), probeOnly(only.str()) {}
 
   LogicalResult run(func::FuncOp fn, std::vector<std::vector<uint8_t>> &args);
 
@@ -327,6 +327,8 @@ private:
   const HwConfig &cfg;
   RunResult &out;
   bool wantProbes;
+  std::string probeOnly;
+  bool trace = std::getenv("NPU_SIM_TRACE") != nullptr;
   std::deque<Buf> bufs;
   Buf *sram = nullptr;
   llvm::DenseMap<Value, Val> env;
@@ -398,6 +400,8 @@ private:
                     &d->src.buf->data[d->src.byteAt(idx)], d->src.eb);
       });
       d->applied = true;
+      if (trace)
+        llvm::errs() << "  apply dma#" << d->id << " at t=" << t << " (end " << d->end << ")\n";
     }
   }
 
@@ -634,7 +638,10 @@ LogicalResult Machine::execOp(Operation &op, SmallVectorImpl<Val> *yielded) {
     return success();
   }
   if (auto c = dyn_cast<memref::CastOp>(op)) {
-    env[c.getResult()] = env[c.getSource()];
+    // Copy first: inserting the result key may rehash the map and
+    // invalidate a reference to the source entry.
+    Val v = env[c.getSource()];
+    env[c.getResult()] = v;
     return success();
   }
   if (auto a = dyn_cast<memref::AllocOp>(op)) {
@@ -670,14 +677,21 @@ LogicalResult Machine::execOp(Operation &op, SmallVectorImpl<Val> *yielded) {
   }
   if (auto sel = dyn_cast<arith::SelectOp>(op)) {
     if (!sel.getType().isIntOrIndexOrFloat()) {
-      env[sel.getResult()] = intOf(sel.getCondition()) ? env[sel.getTrueValue()]
-                                                       : env[sel.getFalseValue()];
+      Val v = intOf(sel.getCondition()) ? env[sel.getTrueValue()]
+                                        : env[sel.getFalseValue()];
+      env[sel.getResult()] = v;
       return success();
     }
   }
   if (auto dma = dyn_cast<DmaStartOp>(op))
     return execDma(dma);
   if (auto w = dyn_cast<WaitOp>(op)) {
+    if (trace) {
+      llvm::errs() << "t=" << now << " wait";
+      for (Value t : w.getTokens())
+        llvm::errs() << " #" << env[t].tok;
+      llvm::errs() << "\n";
+    }
     for (Value t : w.getTokens())
       now = std::max(now, dmas[env[t].tok].end);
     applyDue(now);
@@ -715,6 +729,9 @@ LogicalResult Machine::execDma(DmaStartOp op) {
   d.id = static_cast<int>(dmas.size());
   d.src = env[op.getSrc()].v;
   d.dst = env[op.getDst()].v;
+  if (!d.src.buf || !d.dst.buf || d.src.sizes != d.dst.sizes)
+    return op.emitError("npu-sim: internal error: DMA operands do not match "
+                        "(source and destination views differ in shape)");
   d.srcR = regionOf(d.src);
   d.dstR = regionOf(d.dst);
   d.op = op;
@@ -747,6 +764,8 @@ LogicalResult Machine::execDma(DmaStartOp op) {
     st().sramReadBytes += bytes;
   st().eDram += bytes * cfg.pjDramByte;
   st().eSram += bytes * cfg.pjSramByte;
+  if (trace)
+    llvm::errs() << "t=" << now << " dma#" << d.id << " buf" << d.src.buf->id << "+" << d.srcR.iv.front().first << " -> buf" << d.dst.buf->id << "+" << d.dstR.iv.front().first << " bytes=" << bytes << " end=" << d.end << "\n";
   dmas.push_back(d);
   Val t;
   t.kind = Val::Token;
@@ -761,6 +780,12 @@ LogicalResult Machine::execMatmul(MatmulOp op) {
   View a = env[op.getLhs()].v, b = env[op.getRhs()].v, c = env[op.getAcc()].v;
   checkAccess(op, {a, b, c}, {c});
   int64_t M = a.sizes[0], K = a.sizes[1], N = b.sizes[1];
+  if (trace) {
+    uint64_t ha = 0, hb = 0;
+    forEachIndex(a.sizes, [&](ArrayRef<int64_t> i) { ha = ha * 31 + a.buf->data[a.byteAt(i)]; });
+    forEachIndex(b.sizes, [&](ArrayRef<int64_t> i) { hb = hb * 31 + b.buf->data[b.byteAt(i)]; });
+    llvm::errs() << "t=" << now << " matmul A@" << a.byteBase << " hash " << ha << " B@" << b.byteBase << " hash " << hb << "\n";
+  }
   bool isInt = isa<IntegerType>(a.elem) && isa<IntegerType>(c.elem);
   std::vector<double> A(M * K), B(K * N), C(M * N, 0.0);
   std::vector<int64_t> Ai, Bi, Ci;
@@ -911,7 +936,7 @@ LogicalResult Machine::execProbe(ProbeOp op) {
   applyDue(now);
   View v = env[op.getBuffer()].v;
   checkAccess(op, {v}, {});
-  if (wantProbes)
+  if (wantProbes && (probeOnly.empty() || probeOnly == op.getTag()))
     out.probes.push_back(capture(v, op.getTag().str()));
   return success();
 }
@@ -961,7 +986,8 @@ LogicalResult Machine::run(func::FuncOp fn,
 
 LogicalResult mlir::npu::sim::simulate(func::FuncOp fn, const HwConfig &cfg,
                                        std::vector<std::vector<uint8_t>> &args,
-                                       RunResult &out, bool collectProbes) {
-  Machine m(cfg, out, collectProbes);
+                                       RunResult &out, bool collectProbes,
+                                       StringRef probeOnly) {
+  Machine m(cfg, out, collectProbes, probeOnly);
   return m.run(fn, args);
 }

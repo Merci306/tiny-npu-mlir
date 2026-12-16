@@ -76,7 +76,7 @@ struct RunResult {
 /// layout) and is updated in place (outputs are written through arguments).
 LogicalResult simulate(func::FuncOp fn, const HwConfig &cfg,
                        std::vector<std::vector<uint8_t>> &args, RunResult &out,
-                       bool collectProbes);
+                       bool collectProbes, llvm::StringRef probeOnly = "");
 
 /// "f32", "i8", "bf16", ... for numpy-side decoding.
 std::string dtypeName(Type t);

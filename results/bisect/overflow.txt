@@ -1,0 +1,15 @@
+$ python bisect/diff_bisector.py --dtype int8 --tokens 16 --no-clamp --act-scale-gain 0.25 --weights $QWEN_DIR --backend gpu
+ # op         kind   dtype local     max_abs  mismatch/rel  global_cos    fp_cos
+ 0 qx         ewise  i8   ok              0             0    1.000000   0.73218
+ 1 gate_acc   matmul i32  ok              0             0    1.000000   0.73183
+ 2 gate       ewise  f32  ok              0             0    1.000000   0.73183
+ 3 up_acc     matmul i32  ok              0             0    1.000000   0.86265
+ 4 up         ewise  f32  ok              0             0    1.000000   0.86265
+ 5 h          ewise  f32  ok      9.537e-07     8.578e-08    1.000000   0.62256
+ 6 qh         ewise  i8   ok              0             0    1.000000   0.50484
+ 7 down_acc   matmul i32  ok              0             0    1.000000   0.52175
+ 8 y          ewise  f32  ok              0             0    1.000000   0.52175
+simulator runs: 1
+cycles: 692909  races: 0 (stale reads: 0)  DRAM bytes: 14118912
+NUMERICS: compiled program is correct (all local checks pass), but accuracy vs the float model collapses at op 'qx'
+bisector wall time: 3.34 s

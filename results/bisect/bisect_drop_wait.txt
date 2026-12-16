@@ -1,0 +1,32 @@
+$ python bisect/diff_bisector.py --dtype int8 --tokens 16 --fault drop-wait --mode bisect --weights $QWEN_DIR --backend gpu
+simulator runs: 7
+cycles: 518157  races: 5032224 (stale reads: 10896)  DRAM bytes: 14118912
+ROOT CAUSE (compiler/hardware-model bug): op 'gate_acc' is wrong even on correct inputs
+  lowered IR lines 44-81
+  SRAM view @ 0: memref<16x64xi32, 1>
+  SRAM view @ 12288: memref<16x64xi8, 1>
+  SRAM view @ 4096: memref<64x64xi8, 1>
+  SRAM view @ 13312: memref<16x64xi8, 1>
+  SRAM view @ 8192: memref<64x64xi8, 1>
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #2 (loc("/tmp/npu_585q2hcw/lowered.mlir":57:13)) that was not waited on (data had not arrived: stale read)
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #3 (loc("/tmp/npu_585q2hcw/lowered.mlir":59:13)) that was not waited on (data had not arrived: stale read)
+  race: npu.dma_start writes at loc("/tmp/npu_585q2hcw/lowered.mlir":70:15): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #2 (loc("/tmp/npu_585q2hcw/lowered.mlir":57:13)) that was not waited on
+  race: npu.dma_start writes at loc("/tmp/npu_585q2hcw/lowered.mlir":72:15): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #3 (loc("/tmp/npu_585q2hcw/lowered.mlir":59:13)) that was not waited on
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 1024 bytes [13312, 14336) of SRAM/DRAM buffer overlap DMA #4 (loc("/tmp/npu_585q2hcw/lowered.mlir":70:15)) that was not waited on (data had not arrived: stale read)
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 4096 bytes [8192, 12288) of SRAM/DRAM buffer overlap DMA #5 (loc("/tmp/npu_585q2hcw/lowered.mlir":72:15)) that was not waited on (data had not arrived: stale read)
+  race: npu.dma_start writes at loc("/tmp/npu_585q2hcw/lowered.mlir":70:15): 1024 bytes [13312, 14336) of SRAM/DRAM buffer overlap DMA #4 (loc("/tmp/npu_585q2hcw/lowered.mlir":70:15)) that was not waited on
+  race: npu.dma_start writes at loc("/tmp/npu_585q2hcw/lowered.mlir":72:15): 4096 bytes [8192, 12288) of SRAM/DRAM buffer overlap DMA #5 (loc("/tmp/npu_585q2hcw/lowered.mlir":72:15)) that was not waited on
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #2 (loc("/tmp/npu_585q2hcw/lowered.mlir":57:13)) that was not waited on
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #3 (loc("/tmp/npu_585q2hcw/lowered.mlir":59:13)) that was not waited on (data had not arrived: stale read)
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #6 (loc("/tmp/npu_585q2hcw/lowered.mlir":70:15)) that was not waited on (data had not arrived: stale read)
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #7 (loc("/tmp/npu_585q2hcw/lowered.mlir":72:15)) that was not waited on (data had not arrived: stale read)
+  race: npu.dma_start writes at loc("/tmp/npu_585q2hcw/lowered.mlir":70:15): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #2 (loc("/tmp/npu_585q2hcw/lowered.mlir":57:13)) that was not waited on
+  race: npu.dma_start writes at loc("/tmp/npu_585q2hcw/lowered.mlir":70:15): 1024 bytes [12288, 13312) of SRAM/DRAM buffer overlap DMA #6 (loc("/tmp/npu_585q2hcw/lowered.mlir":70:15)) that was not waited on
+  race: npu.dma_start writes at loc("/tmp/npu_585q2hcw/lowered.mlir":72:15): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #3 (loc("/tmp/npu_585q2hcw/lowered.mlir":59:13)) that was not waited on
+  race: npu.dma_start writes at loc("/tmp/npu_585q2hcw/lowered.mlir":72:15): 4096 bytes [4096, 8192) of SRAM/DRAM buffer overlap DMA #7 (loc("/tmp/npu_585q2hcw/lowered.mlir":72:15)) that was not waited on
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 1024 bytes [13312, 14336) of SRAM/DRAM buffer overlap DMA #4 (loc("/tmp/npu_585q2hcw/lowered.mlir":70:15)) that was not waited on
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 4096 bytes [8192, 12288) of SRAM/DRAM buffer overlap DMA #5 (loc("/tmp/npu_585q2hcw/lowered.mlir":72:15)) that was not waited on (data had not arrived: stale read)
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 1024 bytes [13312, 14336) of SRAM/DRAM buffer overlap DMA #8 (loc("/tmp/npu_585q2hcw/lowered.mlir":70:15)) that was not waited on (data had not arrived: stale read)
+  race: npu.matmul reads at loc("/tmp/npu_585q2hcw/lowered.mlir":73:9): 4096 bytes [8192, 12288) of SRAM/DRAM buffer overlap DMA #9 (loc("/tmp/npu_585q2hcw/lowered.mlir":72:15)) that was not waited on (data had not arrived: stale read)
+  local check: {'shape_ok': True, 'max_abs': 188007.0, 'nan': 0, 'mismatch': 49152, 'ok': False}
+bisector wall time: 5.38 s
