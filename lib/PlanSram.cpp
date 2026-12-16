@@ -8,6 +8,7 @@
 #include "npu/Passes.h"
 
 #include "mlir/Dialect/MemRef/IR/MemRef.h"
+#include "mlir/Dialect/SCF/IR/SCF.h"
 #include "mlir/IR/Builders.h"
 #include "mlir/Interfaces/LoopLikeInterface.h"
 #include "mlir/Interfaces/ViewLikeInterface.h"
@@ -73,23 +74,61 @@ static LogicalResult extendTo(Buffer &buf, Operation *user,
   return success();
 }
 
+/// Every op that consumes `token`, following it through scf.for iter_args /
+/// results and scf.yield of scf.for / scf.if, so that a wait in a later
+/// iteration or after the loop is found.
+static SmallVector<Operation *> collectTokenUsers(Value token) {
+  SmallVector<Operation *> users;
+  SmallVector<Value> worklist{token};
+  llvm::SmallPtrSet<Value, 8> seen;
+  while (!worklist.empty()) {
+    Value v = worklist.pop_back_val();
+    if (!seen.insert(v).second)
+      continue;
+    for (OpOperand &use : v.getUses()) {
+      Operation *user = use.getOwner();
+      users.push_back(user);
+      unsigned no = use.getOperandNumber();
+      if (auto yield = dyn_cast<scf::YieldOp>(user)) {
+        Operation *parent = yield->getParentOp();
+        if (auto loop = dyn_cast<scf::ForOp>(parent)) {
+          worklist.push_back(loop.getResult(no));
+          worklist.push_back(loop.getRegionIterArgs()[no]);
+        } else if (auto ifOp = dyn_cast<scf::IfOp>(parent)) {
+          worklist.push_back(ifOp.getResult(no));
+        }
+      } else if (auto loop = dyn_cast<scf::ForOp>(user)) {
+        if (no >= loop.getNumControlOperands()) {
+          unsigned idx = no - loop.getNumControlOperands();
+          worklist.push_back(loop.getResult(idx));
+          worklist.push_back(loop.getRegionIterArgs()[idx]);
+        }
+      }
+    }
+  }
+  return users;
+}
+
 LogicalResult NpuPlanSram::computeLiveRange(Buffer &buf,
                                             const ProgramOrder &order) {
   buf.start = buf.end = order.first.lookup(buf.alloc);
 
-  // Follow the buffer through view-like ops (subview, cast, ...).
+  // Follow the buffer through every op that hands back a memref derived from
+  // it: views (subview, cast, ...) and also e.g. arith.select between
+  // ping/pong buffers.
   SmallVector<Value> worklist{buf.alloc.getResult()};
+  llvm::SmallPtrSet<Value, 8> seen;
   while (!worklist.empty()) {
     Value v = worklist.pop_back_val();
+    if (!seen.insert(v).second)
+      continue;
     for (OpOperand &use : v.getUses()) {
       Operation *user = use.getOwner();
       if (isa<memref::DeallocOp>(user))
         continue; // the planner decides lifetimes; deallocs are dropped
-      if (auto view = dyn_cast<ViewLikeOpInterface>(user)) {
-        if (view.getViewSource() == v)
-          for (Value r : user->getResults())
-            worklist.push_back(r);
-      }
+      for (Value r : user->getResults())
+        if (isa<BaseMemRefType>(r.getType()))
+          worklist.push_back(r);
       if (failed(extendTo(buf, user, order, "use")))
         return failure();
 
@@ -110,9 +149,10 @@ LogicalResult NpuPlanSram::computeLiveRange(Buffer &buf,
             diag.attachNote(dma.getLoc()) << "DMA started here";
             return failure();
           }
+        }
+        for (Operation *tokUser : collectTokenUsers(dma.getToken()))
           if (failed(extendTo(buf, tokUser, order, "wait on a DMA token")))
             return failure();
-        }
       }
     }
   }

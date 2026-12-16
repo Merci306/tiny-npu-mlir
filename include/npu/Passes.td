@@ -35,4 +35,44 @@ def NpuPlanSram : Pass<"npu-plan-sram", "::mlir::func::FuncOp"> {
   let dependentDialects = ["::mlir::npu::NpuDialect"];
 }
 
+def NpuLowerLinalg : Pass<"npu-lower-linalg", "::mlir::func::FuncOp"> {
+  let summary = "Tile bufferized linalg ops into DMA + MAC/vector-unit code";
+  let description = [{
+    Input: linalg ops on DRAM memrefs with static shapes (e.g. after
+    one-shot bufferization).
+
+    * `linalg.matmul` -> M/N/K tile loops; A/B tiles are DMA'd into SRAM
+      (ping/pong double buffered by default: the DMA for K-tile k+1 is in
+      flight while the MAC array works on tile k), C is accumulated in SRAM
+      and DMA'd back once per (m, n) tile. A `linalg.fill` of zero directly
+      before the matmul becomes an on-chip zero-init instead of a C load.
+    * all-parallel `linalg.generic` / `linalg.fill` -> row-tiled
+      `npu.ewise`; operands whose map does not depend on the tiled dim (e.g.
+      a per-channel scale vector) are loaded once, outside the loop.
+
+    Tile sizes are the largest divisors of each dim not above the requested
+    size. Every source op is followed by `npu.probe` on the buffer it wrote,
+    named after its `npu.name` attribute if present.
+
+    `fault` injects a known compiler bug for testing the bisector:
+      * `drop-wait`  : the steady-state matmul loop skips its DMA wait
+      * `tile-bound` : the matmul M loop stops one tile early
+  }];
+  let options = [
+    Option<"tileM", "tile-m", "int64_t", /*default=*/"64", "Matmul tile size in M">,
+    Option<"tileN", "tile-n", "int64_t", /*default=*/"64", "Matmul tile size in N">,
+    Option<"tileK", "tile-k", "int64_t", /*default=*/"64", "Matmul tile size in K">,
+    Option<"ewiseBudget", "ewise-budget", "int64_t", /*default=*/"65536",
+           "Max SRAM bytes for all operand tiles of one elementwise op">,
+    Option<"doubleBuffer", "double-buffer", "bool", /*default=*/"true",
+           "Ping/pong buffer the matmul K loop">,
+    Option<"fault", "fault", "std::string", /*default=*/"\"\"",
+           "Inject a compiler bug: drop-wait | tile-bound">,
+  ];
+  let dependentDialects = [
+    "::mlir::npu::NpuDialect", "::mlir::scf::SCFDialect",
+    "::mlir::arith::ArithDialect", "::mlir::memref::MemRefDialect"
+  ];
+}
+
 #endif // NPU_PASSES

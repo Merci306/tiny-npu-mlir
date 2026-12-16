@@ -1,6 +1,7 @@
 //===- NpuDialect.cpp - tiny NPU dialect ------------------------*- C++ -*-===//
 #include "npu/NpuOps.h"
 
+#include "mlir/IR/AffineExpr.h"
 #include "mlir/IR/Builders.h"
 #include "mlir/IR/DialectImplementation.h"
 #include "llvm/ADT/TypeSwitch.h"
@@ -78,6 +79,67 @@ LogicalResult MatmulOp::verify() {
   if (mismatch(a[0], c[0]) || mismatch(b[1], c[1]))
     return emitOpError("acc shape must be [M, N] = [")
            << a[0] << ", " << b[1] << "], got [" << c[0] << ", " << c[1] << "]";
+  return success();
+}
+
+LogicalResult EwiseOp::verify() {
+  auto maps = getIndexingMapsArray();
+  size_t nIn = getInputs().size(), nOut = getOutputs().size();
+  if (nOut == 0)
+    return emitOpError("needs at least one output");
+  if (maps.size() != nIn + nOut)
+    return emitOpError("expected ") << nIn + nOut << " indexing maps, got "
+                                    << maps.size();
+  auto outType = llvm::cast<MemRefType>(getOutputs()[0].getType());
+  unsigned rank = outType.getRank();
+  for (Value out : getOutputs())
+    if (llvm::cast<MemRefType>(out.getType()).getShape() != outType.getShape())
+      return emitOpError("all outputs must have the same shape");
+
+  for (auto [i, map] : llvm::enumerate(maps)) {
+    if (map.getNumDims() != rank || map.getNumSymbols() != 0)
+      return emitOpError("map #") << i << " must have " << rank
+                                  << " dims and no symbols";
+    Value operand = i < nIn ? getInputs()[i] : getOutputs()[i - nIn];
+    auto type = llvm::cast<MemRefType>(operand.getType());
+    if (i >= nIn && !map.isIdentity())
+      return emitOpError("output map #") << i << " must be the identity";
+    if (!map.isProjectedPermutation())
+      return emitOpError("map #") << i << " must be a projected permutation";
+    if (map.getNumResults() != type.getRank())
+      return emitOpError("map #") << i << " has " << map.getNumResults()
+                                  << " results for an operand of rank "
+                                  << type.getRank();
+    for (auto [r, expr] : llvm::enumerate(map.getResults())) {
+      unsigned d = llvm::cast<AffineDimExpr>(expr).getPosition();
+      int64_t want = outType.getDimSize(d), have = type.getDimSize(r);
+      if (!ShapedType::isDynamic(want) && !ShapedType::isDynamic(have) &&
+          want != have)
+        return emitOpError("operand #")
+               << i << " dim " << r << " is " << have << " but the iteration "
+               << "space has " << want;
+    }
+  }
+
+  Block &body = getBody().front();
+  if (body.getNumArguments() != nIn + nOut)
+    return emitOpError("body must take ") << nIn + nOut << " scalars";
+  for (auto [i, arg] : llvm::enumerate(body.getArguments())) {
+    Value operand = i < nIn ? getInputs()[i] : getOutputs()[i - nIn];
+    Type elem = llvm::cast<MemRefType>(operand.getType()).getElementType();
+    if (arg.getType() != elem)
+      return emitOpError("body argument #") << i << " has type " << arg.getType()
+                                            << ", expected " << elem;
+  }
+  auto yield = llvm::dyn_cast<YieldOp>(body.getTerminator());
+  if (!yield || yield.getValues().size() != nOut)
+    return emitOpError("body must end in npu.yield of ") << nOut << " values";
+  for (auto [i, v] : llvm::enumerate(yield.getValues())) {
+    Type elem = llvm::cast<MemRefType>(getOutputs()[i].getType()).getElementType();
+    if (v.getType() != elem)
+      return emitOpError("yielded value #") << i << " has type " << v.getType()
+                                            << ", expected " << elem;
+  }
   return success();
 }
 
