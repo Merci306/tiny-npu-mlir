@@ -110,6 +110,15 @@ for every SRAM size x precision x token count; results in `results/dse/`
 (see [docs/dse.md](docs/dse.md) for the numbers and what they do and do not
 say).
 
+## Companion projects (`projects/`)
+
+Each one is self-contained (its own README, tests, results and history,
+merged with `git subtree`) and does not affect this project's build.
+
+| project | what it is | headline (measured, see its README) |
+|---|---|---|
+| [`projects/xla-dist-overlap`](projects/xla-dist-overlap) | Shardy TP x EP MoE layer in JAX, a static HLO communication-overlap analyzer, link calibration, and a calibrated `LatencyEstimator` patch for XLA's latency hiding scheduler | on 2x RTX 3090 (no P2P), enabling LHS cuts the step from 183.1 to 151.5 ms (median of 3 interleaved runs) and exposed communication from 65.2 to 22.7 ms; the calibrated model predicts exposed time with 2.3 ms mean error vs 9.3 ms for XLA's built-in estimate |
+
 ## Build and test
 
 ```sh
