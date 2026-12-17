@@ -1,0 +1,11 @@
+clean           kernels=2 ALARM=0 WARN=0 extra=     0.0 MiB  err=1.562e-02  t=1.057 ms
+clean_gelu_v4   kernels=2 ALARM=0 WARN=0 extra=     0.0 MiB  err=1.562e-02  t=0.810 ms
+torch_native    kernels=2 ALARM=0 WARN=0 extra=     0.0 MiB  err=1.562e-02  t=1.018 ms
+torch_swapaxes  kernels=2 ALARM=2 WARN=0 extra=  1056.0 MiB  err=1.562e-02  t=1.388 ms
+    ALARM operand fusion       bf16[64,2048,2816]{2,1,0}                   704.0 MiB body=['parameter', 'transpose']
+    ALARM operand fusion       bf16[64,1408,2048]{2,1,0}                   352.0 MiB body=['parameter', 'transpose']
+pad_k256        kernels=2 ALARM=1 WARN=2 extra=   384.0 MiB  err=1.562e-02  t=1.173 ms
+    WARN  result  fusion       bf16[3072,1536]{1,0}                          9.0 MiB body=['abs', 'add', 'broadcast', 'compare', 'constant', 'convert', 'divide', 'exponential', 'multiply', 'negate', 'pad', 'parameter', 'select', 'slice']
+    WARN  operand fusion       bf16[3072,1536]{1,0}                          9.0 MiB body=['abs', 'add', 'broadcast', 'compare', 'constant', 'convert', 'divide', 'exponential', 'multiply', 'negate', 'pad', 'parameter', 'select', 'slice']
+    ALARM operand fusion       bf16[64,1536,2048]{2,1,0}                   384.0 MiB body=['constant', 'pad', 'parameter']
+wrote results/boundary_sm120.json

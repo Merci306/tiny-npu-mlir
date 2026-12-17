@@ -1,0 +1,5 @@
+........................................................................ [ 52%]
+ssssssssssssssss..................................................       [100%]
+=========================== short test summary info ============================
+SKIPPED [16] profiling/oracle_test.py:121: got empty parameter set for (backend)
+122 passed, 16 skipped in 53.78s

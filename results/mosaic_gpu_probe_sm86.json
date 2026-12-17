@@ -1,0 +1,36 @@
+{
+ "env": {
+  "jax": "0.12.1",
+  "jaxlib": "0.12.1",
+  "python": "3.12.13",
+  "devices": [
+   "NVIDIA GeForce RTX 3090"
+  ],
+  "backend": "gpu",
+  "compute_capability": "8.6",
+  "core_count": 82,
+  "driver": "570.133.07",
+  "xla_flags": ""
+ },
+ "probes": {
+  "hopper_matmul_mgpu (wgmma, sm_90a)": {
+   "ran": false,
+   "returncode": 1,
+   "first_errors": [
+    "jax._src.source_info_util.JaxStackTraceBeforeTransformation: ValueError: copy_gmem_to_smem with a barrier is only supported Hopper and newer GPUs, which use the TMA implementation",
+    "raise ValueError(",
+    "ValueError: copy_gmem_to_smem with a barrier is only supported Hopper and newer GPUs, which use the TMA implementation"
+   ]
+  },
+  "blackwell_matmul_mgpu (tcgen05, sm_100a)": {
+   "ran": false,
+   "returncode": 1,
+   "first_errors": [
+    "jax._src.source_info_util.JaxStackTraceBeforeTransformation: ValueError: copy_gmem_to_smem with a barrier is only supported Hopper and newer GPUs, which use the TMA implementation",
+    "raise ValueError(",
+    "ValueError: copy_gmem_to_smem with a barrier is only supported Hopper and newer GPUs, which use the TMA implementation"
+   ]
+  }
+ },
+ "command": "python tools/probe_mosaic_gpu.py --out results/mosaic_gpu_probe_sm86.json"
+}
