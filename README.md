@@ -117,6 +117,7 @@ merged with `git subtree`) and does not affect this project's build.
 
 | project | what it is | headline (measured, see its README) |
 |---|---|---|
+| [`projects/mosaic-pipeline-lab`](projects/mosaic-pipeline-lab) | MoE grouped GEMM in JAX Pallas, v1 naive -> v2 group-aware tiling -> v3 software pipelining -> v4 fused epilogue, each with a GPU (Pallas Triton) and a TPU (`pltpu.emit_pipeline`) path, oracle tests, roofline sweeps and an RFC | v1 -> v2 is the big step (3.4-5.6x on the RTX 3090 at 512-4096 tokens); pipelining adds only 1.05-1.12x on the 3090 and nothing significant on the 5090 (ncu shows occupancy halving); vs XLA's `ragged_dot`, which XLA:GPU expands into a masked dense compute over all experts, v3 is 26-47x faster at >= 512 tokens. TPU path verified in interpret mode only; Mosaic GPU does not run on sm_86/sm_120 |
 | [`projects/xla-dist-overlap`](projects/xla-dist-overlap) | Shardy TP x EP MoE layer in JAX, a static HLO communication-overlap analyzer, link calibration, and a calibrated `LatencyEstimator` patch for XLA's latency hiding scheduler | on 2x RTX 3090 (no P2P), enabling LHS cuts the step from 183.1 to 151.5 ms (median of 3 interleaved runs) and exposed communication from 65.2 to 22.7 ms; the calibrated model predicts exposed time with 2.3 ms mean error vs 9.3 ms for XLA's built-in estimate |
 
 ## Build and test
