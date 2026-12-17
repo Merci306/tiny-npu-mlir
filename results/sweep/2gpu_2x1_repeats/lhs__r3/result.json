@@ -1,0 +1,69 @@
+{
+ "name": "lhs__r3",
+ "note": "interleaved round 3",
+ "gpus": "0,1",
+ "mesh": "2x1",
+ "preset": "gpu",
+ "mode": "train",
+ "flags": [
+  "--xla_gpu_enable_latency_hiding_scheduler=true"
+ ],
+ "command": "python experiments/run_config.py --name lhs__r3 --gpus 0,1 --mesh 2x1 --flags=--xla_gpu_enable_latency_hiding_scheduler=true --out-root results/sweep/2gpu_2x1_repeats --link rtx3090_gpus01 --note=interleaved round 3",
+ "other_gpu_processes_before": [],
+ "other_gpu_processes_after": [],
+ "processes_on_other_gpus_before": [],
+ "processes_on_other_gpus_after": [],
+ "step_ms": {
+  "median": 152.6672625914216,
+  "p10": 149.82156362384558,
+  "p90": 154.62474897503853,
+  "min": 148.45295995473862,
+  "max": 157.24309254437685,
+  "n": 20,
+  "spread_pct": 5.7577062956601095
+ },
+ "tokens_per_s": 107318.3583820977,
+ "peak_bytes_in_use": 5281585152,
+ "compiled_temp_bytes": 4895667480,
+ "static": {
+  "comm_us": 61784.099175586765,
+  "exposed_us": 23494.420149247875,
+  "overlap": 0.6197335485546513,
+  "upper_bound": 0.9858088836754333,
+  "compute_us": 112575.9950314243,
+  "makespan_us": 136070.4151806721,
+  "collectives": 13,
+  "async_collectives": 12,
+  "payload_bytes": 419479556
+ },
+ "static_xla_tshirt": {
+  "exposed_us": 12994.0,
+  "overlap": 0.8000923076923077
+ },
+ "xla_lhs": {
+  "all_to_all_wasted_cycles": 12982.0,
+  "total_wasted_cycles": 12982.0,
+  "total_cycles": 126103.0,
+  "memory_pressure_peak": 5003968556.0,
+  "cycles_per_microsecond": 1.0,
+  "total_us": 126103.0,
+  "wasted_us": 12982.0,
+  "n_computations": 1
+ },
+ "measured": {
+  "comm_busy_us": 64903.47583333332,
+  "compute_busy_us": 125555.43383333329,
+  "exposed_comm_us": 22744.537999999957,
+  "window_us": 149942.40283333336,
+  "overlap_ratio": 0.6495636372633413
+ },
+ "compute_kernel_check": {
+  "matched_ops": 95,
+  "predicted_us": 50178.26512969332,
+  "measured_us": 82580.19900000001,
+  "ratio_total": 0.607630712172216,
+  "ratio_median": 0.6238344942613316,
+  "ratio_p10": 0.28802472583428296,
+  "ratio_p90": 1.1786707363154927
+ }
+}

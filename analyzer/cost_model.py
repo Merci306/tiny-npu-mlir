@@ -63,7 +63,7 @@ class DeviceModel:
 
     def matmul_rate(self, dtype: str, flops: float = 0.0) -> float:
         key = dtype if dtype in self.matmul_tflops else "f32"
-        curve = self.matmul_curve.get(key)
+        curve = sorted(p for p in self.matmul_curve.get(key, []) if p[0] > 0 and p[1] > 0)
         if curve and flops > 0:
             xs = [c[0] for c in curve]
             ys = [c[1] for c in curve]

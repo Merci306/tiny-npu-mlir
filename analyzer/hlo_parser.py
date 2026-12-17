@@ -241,6 +241,26 @@ class Computation:
                 return ins
         return self.instrs[-1] if self.instrs else None
 
+    def lookup(self, operand: str) -> Optional[Instr]:
+        """Instruction behind an operand reference (``name`` or ``name#k``)."""
+        return self.by_name.get(base_name(operand))
+
+    def operand_shape(self, operand: str) -> Optional[Shape]:
+        """Shape of an operand; ``name#k`` selects element k of a tuple output."""
+        ins = self.lookup(operand)
+        if ins is None:
+            return None
+        if "#" in operand and ins.shape.is_tuple:
+            try:
+                return ins.shape.tuple_shapes[int(operand.rsplit("#", 1)[1])]
+            except (ValueError, IndexError):
+                return ins.shape
+        return ins.shape
+
+
+def base_name(operand: str) -> str:
+    return operand.split("#", 1)[0]
+
 
 @dataclass
 class Module:
@@ -301,7 +321,7 @@ def parse_instruction(line: str, comp_name: str = "", index: int = 0) -> Optiona
         name_tok = tok.split()[-1]
         if name_tok.startswith("%"):
             operands.append(name_tok[1:])
-        elif re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.\-]*", name_tok) and opcode != "constant":
+        elif re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.\-]*(#\d+)?", name_tok) and opcode != "constant":
             operands.append(name_tok)
     attrs = {}
     rest = line[op_end:].strip()

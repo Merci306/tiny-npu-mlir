@@ -1,0 +1,72 @@
+{
+ "name": "lhs_analytical",
+ "note": "LHS, XLA analytical latency estimator",
+ "gpus": "0,1",
+ "mesh": "2x1",
+ "preset": "gpu",
+ "mode": "train",
+ "flags": [
+  "--xla_gpu_enable_latency_hiding_scheduler=true",
+  "--xla_gpu_enable_analytical_latency_estimator=true"
+ ],
+ "command": "python experiments/run_config.py --name lhs_analytical --gpus 0,1 --mesh 2x1 --preset gpu --flags=--xla_gpu_enable_latency_hiding_scheduler=true --xla_gpu_enable_analytical_latency_estimator=true --out-root results/sweep/2gpu_2x1 --steps 20 --profile-steps 3 --device rtx3090 --link rtx3090_gpus01 --note=LHS, XLA analytical latency estimator",
+ "other_gpu_processes_before": [],
+ "other_gpu_processes_after": [],
+ "processes_on_other_gpus_before": [
+  "gpu3 pid=2045980 mem=2336 MiB"
+ ],
+ "processes_on_other_gpus_after": [
+  "gpu3 pid=2045980 mem=2336 MiB"
+ ],
+ "step_ms": {
+  "median": 173.95154340192676,
+  "p10": 171.45093251019716,
+  "p90": 175.66583584994078,
+  "min": 168.27141866087914,
+  "max": 176.5655307099223,
+  "n": 20,
+  "spread_pct": 4.768058901253364
+ },
+ "tokens_per_s": 94187.1493611509,
+ "peak_bytes_in_use": 5475532032,
+ "compiled_temp_bytes": 5089614360,
+ "static": {
+  "comm_us": 61784.09917558677,
+  "exposed_us": 43848.035320443545,
+  "overlap": 0.29030226376158674,
+  "upper_bound": 0.988194771622995,
+  "compute_us": 112909.87989096578,
+  "makespan_us": 156757.91521140933,
+  "collectives": 13,
+  "async_collectives": 13,
+  "payload_bytes": 419479556
+ },
+ "static_xla_tshirt": {
+  "exposed_us": 36977.0,
+  "overlap": 0.43112307692307694
+ },
+ "xla_lhs": {
+  "total_cycles": 11898655837889.693,
+  "memory_pressure_peak": 5003968556.0,
+  "cycles_per_microsecond": 1.0,
+  "total_us": 11898655837889.693,
+  "wasted_us": 0.0,
+  "n_computations": 1
+ },
+ "measured": {
+  "comm_busy_us": 66387.13283333334,
+  "compute_busy_us": 124151.9525,
+  "exposed_comm_us": 47702.052166666675,
+  "window_us": 173191.622,
+  "overlap_ratio": 0.2814563586226273
+ },
+ "compute_kernel_check": {
+  "matched_ops": 109,
+  "predicted_us": 44018.64657642273,
+  "measured_us": 59705.181833333336,
+  "ratio_total": 0.7372667702327835,
+  "ratio_median": 0.9239377353555425,
+  "ratio_p10": 0.3676490040891532,
+  "ratio_p90": 1.9552837339475648
+ }
+}

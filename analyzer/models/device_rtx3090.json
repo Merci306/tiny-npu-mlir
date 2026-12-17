@@ -34,10 +34,6 @@
   ],
   "f32": [
    [
-    33554432.0,
-    8.199
-   ],
-   [
     268435456.0,
     18.333
    ],
@@ -87,6 +83,10 @@
  },
  "mem_GBps": 929.1,
  "launch_us": 2.95,
+ "launch_measured": true,
+ "dropped_points": [
+  "f32 n=256"
+ ],
  "source": "results/roofline/rtx3090.json",
  "note": "achievable ceilings measured by bench/compute_roofline.py (max over square GEMM sizes; streaming r+w bandwidth)"
 }

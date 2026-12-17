@@ -1,0 +1,349 @@
+{
+ "trace": "perfetto_trace.json.gz",
+ "steps": 3,
+ "measured": {
+  "devices": {
+   "/device:GPU:0": {
+    "comm_busy_us": 59622.632333333284,
+    "compute_busy_us": 124303.05566666661,
+    "exposed_comm_us": 59622.632333333284,
+    "overlap_ratio": 0.0,
+    "window_us": 185851.439,
+    "n_comm_kernels": 39,
+    "n_kernels": 696
+   },
+   "/device:GPU:1": {
+    "comm_busy_us": 66072.4813333334,
+    "compute_busy_us": 117833.20766666632,
+    "exposed_comm_us": 66072.4813333334,
+    "overlap_ratio": 0.0,
+    "window_us": 185593.94299999997,
+    "n_comm_kernels": 39,
+    "n_kernels": 693
+   }
+  },
+  "mean": {
+   "comm_busy_us": 62847.55683333334,
+   "compute_busy_us": 121068.13166666646,
+   "exposed_comm_us": 62847.55683333334,
+   "window_us": 185722.691,
+   "overlap_ratio": 0.0
+  },
+  "collectives": {
+   "all_to_all.105.2": {
+    "dur_us_min": 4897.265666666667,
+    "dur_us_median": 4919.632,
+    "dur_us_max": 4941.998333333333,
+    "exposed_us_mean": 4919.631999999998,
+    "kernels_per_step": 1.0
+   },
+   "all_to_all.109.2": {
+    "dur_us_min": 4937.863333333333,
+    "dur_us_median": 5475.630666666666,
+    "dur_us_max": 6013.398,
+    "exposed_us_mean": 5475.63066666667,
+    "kernels_per_step": 1.0
+   },
+   "all_to_all.113.2": {
+    "dur_us_min": 4876.241666666667,
+    "dur_us_median": 4957.360500000001,
+    "dur_us_max": 5038.479333333334,
+    "exposed_us_mean": 4957.3605000000025,
+    "kernels_per_step": 1.0
+   },
+   "all_to_all.117.2": {
+    "dur_us_min": 4839.792666666666,
+    "dur_us_median": 5387.410833333333,
+    "dur_us_max": 5935.029,
+    "exposed_us_mean": 5387.410833333342,
+    "kernels_per_step": 1.0
+   },
+   "all_to_all.121.2": {
+    "dur_us_min": 4886.332,
+    "dur_us_median": 4968.598,
+    "dur_us_max": 5050.8640000000005,
+    "exposed_us_mean": 4968.598000000004,
+    "kernels_per_step": 1.0
+   },
+   "all-reduce.11.2": {
+    "dur_us_min": 4283.125,
+    "dur_us_median": 4290.843666666667,
+    "dur_us_max": 4298.562333333333,
+    "exposed_us_mean": 4290.843666666669,
+    "kernels_per_step": 1.0
+   },
+   "all-reduce.10.2": {
+    "dur_us_min": 3864.5706666666665,
+    "dur_us_median": 4432.2715,
+    "dur_us_max": 4999.972333333333,
+    "exposed_us_mean": 4432.271499999991,
+    "kernels_per_step": 1.0
+   },
+   "all_to_all.125.2": {
+    "dur_us_min": 4773.029333333334,
+    "dur_us_median": 5330.466333333334,
+    "dur_us_max": 5887.903333333333,
+    "exposed_us_mean": 5330.46633333333,
+    "kernels_per_step": 1.0
+   },
+   "all_to_all.129.2": {
+    "dur_us_min": 4949.372333333333,
+    "dur_us_median": 5064.3645,
+    "dur_us_max": 5179.3566666666675,
+    "exposed_us_mean": 5064.3645000000015,
+    "kernels_per_step": 1.0
+   },
+   "all-reduce.25": {
+    "dur_us_min": 6341.848666666667,
+    "dur_us_median": 6376.389999999999,
+    "dur_us_max": 6410.931333333333,
+    "exposed_us_mean": 6376.389999999995,
+    "kernels_per_step": 1.0
+   },
+   "all_to_all.133.2": {
+    "dur_us_min": 4857.446666666667,
+    "dur_us_median": 5572.342333333334,
+    "dur_us_max": 6287.238,
+    "exposed_us_mean": 5572.342333333325,
+    "kernels_per_step": 1.0
+   },
+   "all-reduce.24": {
+    "dur_us_min": 6010.934333333334,
+    "dur_us_median": 6054.571166666667,
+    "dur_us_max": 6098.2080000000005,
+    "exposed_us_mean": 6054.57116666668,
+    "kernels_per_step": 1.0
+   },
+   "all-reduce.23": {
+    "dur_us_min": 17.53633333333333,
+    "dur_us_median": 17.67533333333333,
+    "dur_us_max": 17.81433333333333,
+    "exposed_us_mean": 17.675333333337523,
+    "kernels_per_step": 1.0
+   }
+  }
+ },
+ "static": {
+  "module": "jit_train_step",
+  "is_scheduled": true,
+  "num_partitions": 2,
+  "estimator": "roofline:rtx3090 + link:rtx3090_gpus01",
+  "collectives": 13,
+  "async_collectives": 0,
+  "payload_bytes": 419479556,
+  "wire_bytes": 251707396.0,
+  "comm_us": 61784.09917558677,
+  "exposed_comm_us": 61784.09917558677,
+  "overlap_ratio": 0.0,
+  "overlap_upper_bound": 0.9995998306405987,
+  "compute_us": 113243.76475050725,
+  "makespan_us": 175027.86392609403,
+  "by_kind": {
+   "all-reduce": {
+    "count": 5,
+    "async_count": 0,
+    "payload_bytes": 83935236,
+    "wire_bytes": 83935236.0,
+    "comm_us": 21390.53842581125,
+    "exposed_us": 21390.53842581125
+   },
+   "all-to-all": {
+    "count": 8,
+    "async_count": 0,
+    "payload_bytes": 335544320,
+    "wire_bytes": 167772160.0,
+    "comm_us": 40393.56074977552,
+    "exposed_us": 40393.56074977552
+   }
+  }
+ },
+ "static_xla_tshirt": {
+  "module": "jit_train_step",
+  "is_scheduled": true,
+  "num_partitions": 2,
+  "estimator": "xla-tshirt",
+  "collectives": 13,
+  "async_collectives": 0,
+  "payload_bytes": 419479556,
+  "wire_bytes": 251707396.0,
+  "comm_us": 65000.0,
+  "exposed_comm_us": 65000.0,
+  "overlap_ratio": 0.0,
+  "overlap_upper_bound": 1.0,
+  "compute_us": 117089.0,
+  "makespan_us": 182089.0,
+  "by_kind": {
+   "all-reduce": {
+    "count": 5,
+    "async_count": 0,
+    "payload_bytes": 83935236,
+    "wire_bytes": 83935236.0,
+    "comm_us": 25000.0,
+    "exposed_us": 25000.0
+   },
+   "all-to-all": {
+    "count": 8,
+    "async_count": 0,
+    "payload_bytes": 335544320,
+    "wire_bytes": 167772160.0,
+    "comm_us": 40000.0,
+    "exposed_us": 40000.0
+   }
+  }
+ },
+ "per_collective": [
+  {
+   "name": "all_to_all.105.2",
+   "kind": "all-to-all",
+   "mode": "sync",
+   "bytes": 41943040,
+   "pred_us": 5049.19509372194,
+   "meas_min_us": 4897.265666666667,
+   "meas_med_us": 4919.632,
+   "pred_exposed_us": 5049.19509372194,
+   "meas_exposed_us": 4919.631999999998
+  },
+  {
+   "name": "all_to_all.109.2",
+   "kind": "all-to-all",
+   "mode": "sync",
+   "bytes": 41943040,
+   "pred_us": 5049.19509372194,
+   "meas_min_us": 4937.863333333333,
+   "meas_med_us": 5475.630666666666,
+   "pred_exposed_us": 5049.19509372194,
+   "meas_exposed_us": 5475.63066666667
+  },
+  {
+   "name": "all_to_all.113.2",
+   "kind": "all-to-all",
+   "mode": "sync",
+   "bytes": 41943040,
+   "pred_us": 5049.19509372194,
+   "meas_min_us": 4876.241666666667,
+   "meas_med_us": 4957.360500000001,
+   "pred_exposed_us": 5049.19509372194,
+   "meas_exposed_us": 4957.3605000000025
+  },
+  {
+   "name": "all_to_all.117.2",
+   "kind": "all-to-all",
+   "mode": "sync",
+   "bytes": 41943040,
+   "pred_us": 5049.19509372194,
+   "meas_min_us": 4839.792666666666,
+   "meas_med_us": 5387.410833333333,
+   "pred_exposed_us": 5049.19509372194,
+   "meas_exposed_us": 5387.410833333342
+  },
+  {
+   "name": "all_to_all.121.2",
+   "kind": "all-to-all",
+   "mode": "sync",
+   "bytes": 41943040,
+   "pred_us": 5049.19509372194,
+   "meas_min_us": 4886.332,
+   "meas_med_us": 4968.598,
+   "pred_exposed_us": 5049.19509372194,
+   "meas_exposed_us": 4968.598000000004
+  },
+  {
+   "name": "all-reduce.11.2",
+   "kind": "all-reduce",
+   "mode": "sync",
+   "bytes": 16777216,
+   "pred_us": 4273.774,
+   "meas_min_us": 4283.125,
+   "meas_med_us": 4290.843666666667,
+   "pred_exposed_us": 4273.774,
+   "meas_exposed_us": 4290.843666666669
+  },
+  {
+   "name": "all-reduce.10.2",
+   "kind": "all-reduce",
+   "mode": "sync",
+   "bytes": 16777216,
+   "pred_us": 4273.774,
+   "meas_min_us": 3864.5706666666665,
+   "meas_med_us": 4432.2715,
+   "pred_exposed_us": 4273.774,
+   "meas_exposed_us": 4432.271499999991
+  },
+  {
+   "name": "all_to_all.125.2",
+   "kind": "all-to-all",
+   "mode": "sync",
+   "bytes": 41943040,
+   "pred_us": 5049.19509372194,
+   "meas_min_us": 4773.029333333334,
+   "meas_med_us": 5330.466333333334,
+   "pred_exposed_us": 5049.19509372194,
+   "meas_exposed_us": 5330.46633333333
+  },
+  {
+   "name": "all_to_all.129.2",
+   "kind": "all-to-all",
+   "mode": "sync",
+   "bytes": 41943040,
+   "pred_us": 5049.19509372194,
+   "meas_min_us": 4949.372333333333,
+   "meas_med_us": 5064.3645,
+   "pred_exposed_us": 5049.19509372194,
+   "meas_exposed_us": 5064.3645000000015
+  },
+  {
+   "name": "all-reduce.25",
+   "kind": "all-reduce",
+   "mode": "sync",
+   "bytes": 25182208,
+   "pred_us": 6408.722729400673,
+   "meas_min_us": 6341.848666666667,
+   "meas_med_us": 6376.389999999999,
+   "pred_exposed_us": 6408.722729400673,
+   "meas_exposed_us": 6376.389999999995
+  },
+  {
+   "name": "all_to_all.133.2",
+   "kind": "all-to-all",
+   "mode": "sync",
+   "bytes": 41943040,
+   "pred_us": 5049.19509372194,
+   "meas_min_us": 4857.446666666667,
+   "meas_med_us": 5572.342333333334,
+   "pred_exposed_us": 5049.19509372194,
+   "meas_exposed_us": 5572.342333333325
+  },
+  {
+   "name": "all-reduce.24",
+   "kind": "all-reduce",
+   "mode": "sync",
+   "bytes": 25182208,
+   "pred_us": 6408.722729400673,
+   "meas_min_us": 6010.934333333334,
+   "meas_med_us": 6054.571166666667,
+   "pred_exposed_us": 6408.722729400673,
+   "meas_exposed_us": 6054.57116666668
+  },
+  {
+   "name": "all-reduce.23",
+   "kind": "all-reduce",
+   "mode": "sync",
+   "bytes": 16388,
+   "pred_us": 25.544967009900414,
+   "meas_min_us": 17.53633333333333,
+   "meas_med_us": 17.67533333333333,
+   "pred_exposed_us": 25.544967009900414,
+   "meas_exposed_us": 17.675333333337523
+  }
+ ],
+ "collective_time_ratio_pred_over_meas_min": 1.0377715119095965,
+ "compute_kernel_check": {
+  "matched_ops": 104,
+  "predicted_us": 39587.49756720714,
+  "measured_us": 64283.195,
+  "ratio_total": 0.6158296513918939,
+  "ratio_median": 0.9484475314101731,
+  "ratio_p10": 0.46181325272478846,
+  "ratio_p90": 1.869601305113169
+ }
+}

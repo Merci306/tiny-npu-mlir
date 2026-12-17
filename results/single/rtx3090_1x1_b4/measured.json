@@ -1,0 +1,69 @@
+{
+ "trace": "perfetto_trace.json.gz",
+ "steps": 3,
+ "measured": {
+  "devices": {
+   "/device:GPU:0": {
+    "comm_busy_us": 0.0,
+    "compute_busy_us": 111403.32899999985,
+    "exposed_comm_us": 0.0,
+    "overlap_ratio": 1.0,
+    "window_us": 113170.03933333333,
+    "n_comm_kernels": 0,
+    "n_kernels": 555
+   }
+  },
+  "mean": {
+   "comm_busy_us": 0.0,
+   "compute_busy_us": 111403.32899999985,
+   "exposed_comm_us": 0.0,
+   "window_us": 113170.03933333333,
+   "overlap_ratio": 1.0
+  },
+  "collectives": {}
+ },
+ "static": {
+  "module": "jit_train_step",
+  "is_scheduled": true,
+  "num_partitions": 1,
+  "estimator": "roofline:rtx3090 + link:generic",
+  "collectives": 0,
+  "async_collectives": 0,
+  "payload_bytes": 0,
+  "wire_bytes": 0,
+  "comm_us": 0,
+  "exposed_comm_us": 0,
+  "overlap_ratio": 1.0,
+  "overlap_upper_bound": 1.0,
+  "compute_us": 111809.45251931585,
+  "makespan_us": 111809.45251931585,
+  "by_kind": {}
+ },
+ "static_xla_tshirt": {
+  "module": "jit_train_step",
+  "is_scheduled": true,
+  "num_partitions": 1,
+  "estimator": "xla-tshirt",
+  "collectives": 0,
+  "async_collectives": 0,
+  "payload_bytes": 0,
+  "wire_bytes": 0,
+  "comm_us": 0,
+  "exposed_comm_us": 0,
+  "overlap_ratio": 1.0,
+  "overlap_upper_bound": 1.0,
+  "compute_us": 76100.0,
+  "makespan_us": 76100.0,
+  "by_kind": {}
+ },
+ "per_collective": [],
+ "compute_kernel_check": {
+  "matched_ops": 104,
+  "predicted_us": 54320.87816368258,
+  "measured_us": 83504.253,
+  "ratio_total": 0.6505163056028126,
+  "ratio_median": 0.9748702089466643,
+  "ratio_p10": 0.4860968756212622,
+  "ratio_p90": 1.6811485455132535
+ }
+}

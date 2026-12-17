@@ -1,0 +1,7 @@
+# Versions used for every result in results/
+jax==0.12.1
+jaxlib==0.12.1
+# GPU runs: pip install "jax[cuda12]==0.12.1" (jax-cuda12-plugin / jax-cuda12-pjrt 0.12.1)
+numpy>=2.0
+matplotlib>=3.8
+pytest>=8.0

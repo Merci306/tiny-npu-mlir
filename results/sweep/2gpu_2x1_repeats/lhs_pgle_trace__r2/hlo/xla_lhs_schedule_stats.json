@@ -1,0 +1,10 @@
+{
+ "all_to_all_wasted_cycles": 15433.581000000007,
+ "total_wasted_cycles": 15433.581000000007,
+ "total_cycles": 160143.31399999995,
+ "memory_pressure_peak": 5003968556.0,
+ "cycles_per_microsecond": 1.0,
+ "total_us": 160143.31399999995,
+ "wasted_us": 15433.581000000007,
+ "n_computations": 1
+}

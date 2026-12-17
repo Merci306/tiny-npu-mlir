@@ -1,0 +1,57 @@
+{
+ "config": {
+  "batch": 4,
+  "seq": 2048,
+  "d_model": 1024,
+  "n_heads": 16,
+  "d_ff_expert": 8192,
+  "d_ff_shared": 8192,
+  "n_experts": 8,
+  "top_k": 2,
+  "capacity_factor": 1.25,
+  "n_layers": 2,
+  "dtype": "bfloat16",
+  "attention": true,
+  "shared_expert": true
+ },
+ "mesh": {
+  "dp": 1,
+  "tp": 1
+ },
+ "mode": "train",
+ "capacity": 2560,
+ "platform": "gpu",
+ "device_kind": "NVIDIA GeForce RTX 3090",
+ "n_devices_used": 1,
+ "jax_version": "0.12.1",
+ "shardy": true,
+ "xla_flags": [],
+ "compile_s": 16.151445476338267,
+ "compiled_memory": {
+  "argument_size_in_bytes": 654352384,
+  "output_size_in_bytes": 620798108,
+  "alias_size_in_bytes": 620797952,
+  "temp_size_in_bytes": 4788983832,
+  "generated_code_size_in_bytes": 1216
+ },
+ "step_ms": {
+  "median": 113.36353793740273,
+  "p10": 113.02778962999582,
+  "p90": 114.030203782022,
+  "min": 112.63344250619411,
+  "max": 114.23791106790304,
+  "n": 20,
+  "spread_pct": 1.4153303530407506
+ },
+ "tokens_per_s": 72263.09401638006,
+ "loss_first_last": [
+  3.3885908126831055,
+  3.3875322341918945
+ ],
+ "peak_bytes_in_use": {
+  "max": 5443336960,
+  "per_device": [
+   5443336960
+  ]
+ }
+}

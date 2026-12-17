@@ -124,7 +124,9 @@ def check_divisibility(cfg: Config, dp: int, tp: int) -> None:
 # model
 # --------------------------------------------------------------------------
 def build(cfg: Config, mesh, mode: str = "train", lr: float = 1e-3):
-    """Returns (jitted_fn, make_inputs) for ``mode`` in {"train", "fwd"}."""
+    """Returns (jitted_fn, make_inputs, shardings) for ``mode`` in {"train", "fwd"}.
+
+    ``shardings`` = {"params": pytree of NamedSharding, "act": NamedSharding}."""
     import jax
     import jax.numpy as jnp
     from jax import lax
@@ -282,7 +284,7 @@ def build(cfg: Config, mesh, mode: str = "train", lr: float = 1e-3):
                      out_shardings=ns(act_spec))
     else:
         raise ValueError(mode)
-    return fn, make_inputs
+    return fn, make_inputs, {"params": param_shardings, "act": ns(act_spec)}
 
 
 def make_mesh(dp: int, tp: int):
@@ -301,6 +303,25 @@ def make_mesh(dp: int, tp: int):
 # --------------------------------------------------------------------------
 # driver
 # --------------------------------------------------------------------------
+def _load_cudart():
+    """The CUDA runtime JAX itself loaded (pip wheel), for cudaProfilerStart/Stop."""
+    import ctypes
+    import glob as _glob
+    import importlib.util
+
+    cands = []
+    spec = importlib.util.find_spec("nvidia")
+    for root in (spec.submodule_search_locations or []) if spec else []:
+        cands += _glob.glob(os.path.join(root, "cuda_runtime", "lib", "libcudart.so*"))
+    cands += ["libcudart.so", "libcudart.so.12"]
+    for c in cands:
+        try:
+            return ctypes.CDLL(c)
+        except OSError:
+            continue
+    raise RuntimeError("libcudart not found")
+
+
 def _pct(xs, q):
     xs = sorted(xs)
     if not xs:
@@ -333,6 +354,8 @@ def main(argv=None) -> int:
     ap.add_argument("--profile-dir", default=None,
                     help="capture a jax.profiler trace of --profile-steps steps")
     ap.add_argument("--profile-steps", type=int, default=5)
+    ap.add_argument("--cuda-profiler-range", action="store_true",
+                    help="bracket --profile-steps extra steps with cudaProfilerStart/Stop (nsys)")
     ap.add_argument("--out", default=None, help="write a JSON summary here")
     args = ap.parse_args(argv)
 
@@ -350,7 +373,7 @@ def main(argv=None) -> int:
     dp, tp = (int(v) for v in args.mesh.lower().split("x"))
     mesh = make_mesh(dp, tp)
 
-    fn, make_inputs = build(cfg, mesh, args.mode)
+    fn, make_inputs, _ = build(cfg, mesh, args.mode)
     params, x, y = make_inputs()
     t0 = time.perf_counter()
     lowered = fn.lower(params, x, y)
@@ -403,6 +426,13 @@ def main(argv=None) -> int:
             with jax.profiler.trace(args.profile_dir, create_perfetto_trace=True):
                 for _ in range(args.profile_steps):
                     state, l = one_step(state)
+        if args.cuda_profiler_range:
+            # for `nsys profile --capture-range=cudaProfilerApi`: only these steps
+            cudart = _load_cudart()
+            cudart.cudaProfilerStart()
+            for _ in range(args.profile_steps):
+                state, l = one_step(state)
+            cudart.cudaProfilerStop()
         peak = []
         for d in jax.local_devices()[: dp * tp]:
             try:

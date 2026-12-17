@@ -1,0 +1,6 @@
+[ RUN      ] LatencyHidingSchedulerTest.CalibratedEstimatorSizesWindowsByBytes
+Expected equality of these values:
+    Which is: 3
+xla/hlo/transforms/hlo_scheduling/latency_hiding_scheduler_test.cc:8086: convolutions in windows (small, big): T-shirt (5, 1), calibrated (3, 3)
+[  FAILED  ] LatencyHidingSchedulerTest.CalibratedEstimatorSizesWindowsByBytes (0 ms)
+[  FAILED  ] LatencyHidingSchedulerTest.CalibratedEstimatorSizesWindowsByBytes

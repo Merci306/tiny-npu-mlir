@@ -39,8 +39,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from analyzer.cost_model import DeviceModel, LinkModel, XlaApproxModel, wire_bytes  # noqa: E402
-from analyzer.hlo_parser import (Computation, Instr, Module, parse_module,  # noqa: E402
-                                 split_top_level)
+from analyzer.hlo_parser import (Computation, Instr, Module, base_name,  # noqa: E402
+                                 parse_module, split_top_level)
 
 COLLECTIVES = {"all-gather", "all-reduce", "reduce-scatter", "all-to-all",
                "ragged-all-to-all", "collective-permute", "collective-broadcast",
@@ -55,8 +55,26 @@ GEMM_TARGETS = ("__cublas$gemm", "__cublas$lt$matmul", "__cublas$lt$matmul$f8",
 # --------------------------------------------------------------------------
 # classification helpers
 # --------------------------------------------------------------------------
-def collective_role(ins: Instr, mod: Module):
-    """Returns (kind, role) with role in {sync,start,update,done} or (None, None)."""
+def _async_called(ins: Instr, comp: Computation | None) -> list:
+    """async-update/-done carry no calls= in the generic (unsugared) form:
+    follow the operand chain back to the async-start."""
+    called = ins.called()
+    seen = 0
+    src = ins
+    while not called and comp is not None and src.operands and seen < 64:
+        src = comp.lookup(src.operands[0])
+        if src is None:
+            break
+        called = src.called()
+        seen += 1
+    return called
+
+
+def collective_role(ins: Instr, mod: Module, comp: Computation | None = None):
+    """Returns (kind, role) with role in {sync,start,update,done} or (None, None).
+
+    ``comp`` (the computation holding ``ins``) is needed to classify generic
+    ``async-update``/``async-done`` instructions."""
     op = ins.opcode
     if op in ("send", "recv"):
         return op, "start"
@@ -66,9 +84,9 @@ def collective_role(ins: Instr, mod: Module):
         if op.endswith(suf):
             base = op[: -len(suf)]
             if base == "async":
-                called = ins.called()
-                comp = mod.computations.get(called[0]) if called else None
-                root = comp.root if comp else None
+                called = _async_called(ins, comp)
+                comp_w = mod.computations.get(called[0]) if called else None
+                root = comp_w.root if comp_w else None
                 base = root.opcode if root is not None else "async"
                 if base == "fusion" and root is not None:
                     # collective fusions: look inside for the collective
@@ -80,6 +98,18 @@ def collective_role(ins: Instr, mod: Module):
                 return base, role
             return None, None
     return None, None
+
+
+def collective_instr(ins: Instr, mod: Module) -> Instr:
+    """The instruction that carries the collective's attributes (replica
+    groups, dimensions): the wrapped collective of a generic async-start
+    printed without syntax sugar, the instruction itself otherwise."""
+    if ins.opcode == "async-start" and "replica_groups" not in ins.attrs:
+        called = ins.called()
+        comp = mod.computations.get(called[0]) if called else None
+        if comp is not None and comp.root is not None:
+            return comp.root
+    return ins
 
 
 def wrapped_name(ins: Instr, mod: Module) -> str:
@@ -187,9 +217,9 @@ def parse_group_size(ins: Instr, mod: Module) -> int:
 def operand_bytes(ins: Instr, comp: Computation) -> int:
     tot = 0
     for o in ins.operands:
-        src = comp.by_name.get(o)
-        if src is not None:
-            tot += src.shape.bytes()
+        sh = comp.operand_shape(o)
+        if sh is not None:
+            tot += sh.bytes()
     return tot
 
 
@@ -211,13 +241,13 @@ def _dims_list(v: str | None) -> list:
 
 
 def dot_flops(ins: Instr, comp: Computation) -> float:
-    lhs = comp.by_name.get(ins.operands[0]) if ins.operands else None
-    if lhs is None or lhs.shape.is_tuple:
+    lhs = comp.operand_shape(ins.operands[0]) if ins.operands else None
+    if lhs is None or lhs.is_tuple:
         return 0.0
     k = 1
     for d in _dims_list(ins.attrs.get("lhs_contracting_dims")):
-        if d < len(lhs.shape.dims):
-            k *= lhs.shape.dims[d]
+        if d < len(lhs.dims):
+            k *= lhs.dims[d]
     out = ins.shape.leaves()[0]
     return 2.0 * out.elements() * k
 
@@ -226,30 +256,30 @@ def gemm_custom_call_flops(ins: Instr, comp: Computation) -> float:
     bc = ins.backend_config()
     gbc = bc.get("gemm_backend_config", bc) if isinstance(bc, dict) else {}
     dnums = gbc.get("dot_dimension_numbers", {})
-    lhs = comp.by_name.get(ins.operands[0]) if ins.operands else None
-    if lhs is None or lhs.shape.is_tuple:
+    lhs = comp.operand_shape(ins.operands[0]) if ins.operands else None
+    if lhs is None or lhs.is_tuple:
         return 0.0
     k = 1
     for d in dnums.get("lhs_contracting_dimensions", []):
         d = int(d)
-        if d < len(lhs.shape.dims):
-            k *= lhs.shape.dims[d]
+        if d < len(lhs.dims):
+            k *= lhs.dims[d]
     out = ins.shape.leaves()[0]
     return 2.0 * out.elements() * k
 
 
 def conv_flops(ins: Instr, comp: Computation) -> float:
-    rhs = comp.by_name.get(ins.operands[1]) if len(ins.operands) > 1 else None
-    if rhs is None:
+    rhs = comp.operand_shape(ins.operands[1]) if len(ins.operands) > 1 else None
+    if rhs is None or rhs.is_tuple:
         return 0.0
     out = ins.shape.leaves()[0]
-    kernel = rhs.shape.elements()
+    kernel = rhs.elements()
     labels = ins.attrs.get("dim_labels", "")
     out_feat = 1
     if "_" in labels and "->" in labels:
         klab = labels.split("_")[1].split("->")[0]
-        if "o" in klab and klab.index("o") < len(rhs.shape.dims):
-            out_feat = rhs.shape.dims[klab.index("o")]
+        if "o" in klab and klab.index("o") < len(rhs.dims):
+            out_feat = rhs.dims[klab.index("o")]
     return 2.0 * out.elements() * kernel / max(1, out_feat)
 
 
@@ -287,9 +317,9 @@ def instr_flops(ins: Instr, comp: Computation, mod: Module, _memo=None) -> float
 
 def dominant_dtype(ins: Instr, comp: Computation) -> str:
     for o in ins.operands:
-        src = comp.by_name.get(o)
-        if src is not None and not src.shape.is_tuple and src.shape.dtype in ("bf16", "f16", "f32", "f64", "s8"):
-            return src.shape.dtype
+        sh = comp.operand_shape(o)
+        if sh is not None and not sh.is_tuple and sh.dtype in ("bf16", "f16", "f32", "f64", "s8"):
+            return sh.dtype
     leaves = ins.shape.leaves()
     return leaves[0].dtype if leaves else "f32"
 
@@ -402,6 +432,7 @@ class Analyzer:
             if cp:
                 ops += [x.strip().lstrip("%") for x in cp.strip("{}").split(",") if x.strip()]
             for o in ops:
+                o = base_name(o)
                 if o in comp.by_name:
                     users[o].append(ins.name)
                     preds[ins.name].append(o)
@@ -432,7 +463,7 @@ class Analyzer:
         records: list[CollRecord] = []
         costs: dict[str, float] = {}
         for ins in comp.instrs:
-            kind, role = collective_role(ins, self.mod)
+            kind, role = collective_role(ins, self.mod, comp)
             if kind is None:
                 c = self.op_cost(ins, comp, mult)
                 costs[ins.name] = c
@@ -440,7 +471,7 @@ class Analyzer:
                 compute_total += c
                 continue
             if role in ("update", "done"):
-                src = ins.operands[0] if ins.operands else ""
+                src = base_name(ins.operands[0]) if ins.operands else ""
                 src = start_of.get(src, src)
                 start_of[ins.name] = src
                 if role == "update":
@@ -451,11 +482,11 @@ class Analyzer:
                 rec.done_index = ins.index
                 rec.done_name = ins.name
                 wait = max(0.0, end - tc)
-                rec.exposed_us = wait
+                rec.exposed_us += wait
                 tc = max(tc, end)
                 continue
             # start or sync
-            n, stride = parse_groups(ins, self.mod)
+            n, stride = parse_groups(collective_instr(ins, self.mod), self.mod)
             payload = collective_payload(kind, ins, comp, n)
             t = self.comm_cost(kind, payload, n, stride)
             sync = role == "sync" or is_sync_annotated(ins)
@@ -467,8 +498,22 @@ class Analyzer:
                              start_index=ins.index, done_index=ins.index, multiplier=mult)
             records.append(rec)
             if sync:
+                # One network: a synchronous collective cannot run while async
+                # ones are still transferring (the NCCL kernels serialize).
+                # The compute stream first drains them; that wait is their
+                # exposure, then the synchronous collective is exposed in full.
+                # (XLA's own T-shirt accounting does not do this; the
+                # --xla-tshirt emulation keeps XLA's view so its numbers match
+                # the scheduler's "wasted cycles" statistics.)
+                if not self.xla_approx:
+                    for other, end_o in sorted(inflight.values(), key=lambda v: v[1]):
+                        if end_o > tc:
+                            other.exposed_us += end_o - tc
+                            tc = end_o
                 rec.exposed_us = t
                 tc += t
+                if not self.xla_approx:
+                    streams = [max(s_, tc) for s_ in streams]
                 start_of[ins.name] = ins.name
             else:
                 s = min(range(self.comm_streams), key=lambda i: streams[i])
@@ -480,7 +525,7 @@ class Analyzer:
                 start_of[ins.name] = ins.name
         # unmatched starts (should not happen): count as exposed at the end
         for name, (rec, end) in inflight.items():
-            rec.exposed_us = max(0.0, end - tc)
+            rec.exposed_us += max(0.0, end - tc)
             tc = max(tc, end)
 
         # windows between start and done
@@ -488,7 +533,7 @@ class Analyzer:
             if rec.mode != "async":
                 continue
             for ins in comp.instrs[rec.start_index + 1: rec.done_index]:
-                k, _ = collective_role(ins, self.mod)
+                k, _ = collective_role(ins, self.mod, comp)
                 if k is not None or ins.opcode in NOP_OPS:
                     continue
                 rec.window_ops += 1
@@ -511,7 +556,7 @@ class Analyzer:
                 for ins in comp.instrs:
                     if ins.name in excl:
                         continue
-                    if collective_role(ins, self.mod)[0] is not None:
+                    if collective_role(ins, self.mod, comp)[0] is not None:
                         continue
                     indep += costs.get(ins.name, 0.0)
                 rec.independent_compute_us = indep

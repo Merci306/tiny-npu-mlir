@@ -1,0 +1,75 @@
+{
+ "name": "lhs_r2",
+ "note": "repeat",
+ "gpus": "0,1",
+ "mesh": "2x1",
+ "preset": "gpu",
+ "mode": "train",
+ "flags": [
+  "--xla_gpu_enable_latency_hiding_scheduler=true"
+ ],
+ "command": "python experiments/run_config.py --name lhs_r2 --gpus 0,1 --mesh 2x1 --preset gpu --flags=--xla_gpu_enable_latency_hiding_scheduler=true --out-root results/sweep/2gpu_2x1 --steps 20 --profile-steps 3 --device rtx3090 --link rtx3090_gpus01 --note=repeat",
+ "other_gpu_processes_before": [],
+ "other_gpu_processes_after": [],
+ "processes_on_other_gpus_before": [
+  "gpu2 pid=2051780 mem=2326 MiB",
+  "gpu3 pid=2053335 mem=2326 MiB"
+ ],
+ "processes_on_other_gpus_after": [
+  "gpu2 pid=2054263 mem=788 MiB",
+  "gpu3 pid=2053335 mem=2326 MiB"
+ ],
+ "step_ms": {
+  "median": 150.98834689706564,
+  "p10": 147.9624155908823,
+  "p90": 154.27406691014767,
+  "min": 146.1117835715413,
+  "max": 158.06630346924067,
+  "n": 20,
+  "spread_pct": 7.917511611574366
+ },
+ "tokens_per_s": 108511.68541615718,
+ "peak_bytes_in_use": 5417168896,
+ "compiled_temp_bytes": 5031251224,
+ "static": {
+  "comm_us": 61784.099175586765,
+  "exposed_us": 25883.097985191693,
+  "overlap": 0.5810718561804478,
+  "upper_bound": 0.9858088836754332,
+  "compute_us": 112828.79992217879,
+  "makespan_us": 138711.89790737053,
+  "collectives": 13,
+  "async_collectives": 12,
+  "payload_bytes": 419479556
+ },
+ "static_xla_tshirt": {
+  "exposed_us": 13990.0,
+  "overlap": 0.7847692307692308
+ },
+ "xla_lhs": {
+  "all_to_all_wasted_cycles": 13978.0,
+  "total_wasted_cycles": 13978.0,
+  "total_cycles": 122104.0,
+  "memory_pressure_peak": 5003968556.0,
+  "cycles_per_microsecond": 1.0,
+  "total_us": 122104.0,
+  "wasted_us": 13978.0,
+  "n_computations": 1
+ },
+ "measured": {
+  "comm_busy_us": 68805.21066666668,
+  "compute_busy_us": 123519.21816666669,
+  "exposed_comm_us": 29237.433999999997,
+  "window_us": 154443.629,
+  "overlap_ratio": 0.5750694792340147
+ },
+ "compute_kernel_check": {
+  "matched_ops": 101,
+  "predicted_us": 56439.64269780564,
+  "measured_us": 97828.70166666666,
+  "ratio_total": 0.5769231497123755,
+  "ratio_median": 0.579211909706898,
+  "ratio_p10": 0.3937477057504418,
+  "ratio_p90": 1.2183387824511145
+ }
+}

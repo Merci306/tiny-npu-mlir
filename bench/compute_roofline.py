@@ -32,7 +32,13 @@ def main(argv=None) -> int:
     ap.add_argument("--model-out", default=None, help="also write an analyzer device model")
     ap.add_argument("--reps", type=int, default=7)
     ap.add_argument("--sizes", default="256,512,1024,2048,4096,8192")
+    ap.add_argument("--from-json", action="store_true",
+                    help="do not measure: rebuild --model-out from the existing --out file")
     args = ap.parse_args(argv)
+    if args.from_json:
+        with open(args.out) as f:
+            export_model(json.load(f), args.name, args.out, args.model_out)
+        return 0
 
     import jax
     import jax.numpy as jnp
@@ -59,7 +65,8 @@ def main(argv=None) -> int:
 
     out = dict(meta=dict(device_kind=dev.device_kind, platform=dev.platform,
                          jax_version=jax.__version__, python=platform.python_version(),
-                         command="python " + " ".join([os.path.relpath(sys.argv[0])] + sys.argv[1:])),
+                         command="python " + " ".join([os.path.relpath(sys.argv[0])] + sys.argv[1:]),
+                         host_loadavg_1_5_15=list(os.getloadavg()), host_cpus=os.cpu_count()),
                matmul=[], stream=None, launch=None)
 
     # ---- matmul -----------------------------------------------------------
@@ -108,27 +115,37 @@ def main(argv=None) -> int:
     with open(args.out, "w") as f:
         json.dump(out, f, indent=1)
     if args.model_out:
-        best = {}
-        for r in out["matmul"]:
-            key = {"bfloat16": "bf16", "float32": "f32"}[r["dtype"]]
-            best[key] = max(best.get(key, 0.0), r["tflops"])
-        best["f16"] = best["bf16"]
-        curve = {}
-        for r in out["matmul"]:
-            key = {"bfloat16": "bf16", "float32": "f32"}[r["dtype"]]
-            curve.setdefault(key, []).append([2.0 * r["n"] ** 3, round(r["tflops"], 3)])
-        curve["f16"] = curve.get("bf16", [])
-        model = dict(name=args.name, matmul_tflops={k: round(v, 2) for k, v in best.items()},
-                     matmul_curve=curve,
-                     mem_GBps=round(gbps, 1), launch_us=round(out["launch"]["t_us"], 2),
-                     source=os.path.relpath(args.out).replace(os.sep, "/"),
-                     note="achievable ceilings measured by bench/compute_roofline.py "
-                          "(max over square GEMM sizes; streaming r+w bandwidth)")
-        os.makedirs(os.path.dirname(os.path.abspath(args.model_out)), exist_ok=True)
-        with open(args.model_out, "w") as f:
-            json.dump(model, f, indent=1)
-        print("wrote", args.model_out)
+        export_model(out, args.name, args.out, args.model_out)
     return 0
+
+
+def export_model(out: dict, name: str, src: str, model_out: str) -> None:
+    """Analyzer device model from a measurement file.
+
+    Only trustworthy points enter the model: positive time and a spread below
+    25 % across repetitions (small GEMMs on a noisy host fail this)."""
+    curve, dropped = {}, []
+    for r in out["matmul"]:
+        key = {"bfloat16": "bf16", "float32": "f32"}[r["dtype"]]
+        if r["tflops"] <= 0 or r["spread"] > 0.25:
+            dropped.append(f"{key} n={r['n']}")
+            continue
+        curve.setdefault(key, []).append([2.0 * r["n"] ** 3, round(r["tflops"], 3)])
+    best = {k: max(p[1] for p in v) for k, v in curve.items()}
+    best.setdefault("f16", best.get("bf16", 0.0))
+    curve["f16"] = curve.get("bf16", [])
+    # a non-positive differential launch time means the host was too noisy to resolve it
+    launch = out["launch"]["t_us"] if out["launch"]["t_us"] > 0 else 2.0
+    model = dict(name=name, matmul_tflops={k: round(v, 2) for k, v in best.items()},
+                 matmul_curve=curve, mem_GBps=round(out["stream"]["GBps"], 1),
+                 launch_us=round(launch, 2), launch_measured=out["launch"]["t_us"] > 0,
+                 dropped_points=dropped, source=os.path.relpath(src).replace(os.sep, "/"),
+                 note="achievable ceilings measured by bench/compute_roofline.py "
+                      "(max over square GEMM sizes; streaming r+w bandwidth)")
+    os.makedirs(os.path.dirname(os.path.abspath(model_out)), exist_ok=True)
+    with open(model_out, "w") as f:
+        json.dump(model, f, indent=1)
+    print("wrote", model_out, "(dropped:", ", ".join(dropped) or "none", ")")
 
 
 if __name__ == "__main__":

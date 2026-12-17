@@ -1,0 +1,67 @@
+{
+ "name": "lhs",
+ "note": "LHS, T-shirt estimator, slop 95",
+ "gpus": "0,1",
+ "mesh": "2x1",
+ "preset": "gpu",
+ "mode": "train",
+ "flags": [
+  "--xla_gpu_enable_latency_hiding_scheduler=true"
+ ],
+ "command": "python experiments/run_config.py --name lhs --gpus 0,1 --mesh 2x1 --preset gpu --flags=--xla_gpu_enable_latency_hiding_scheduler=true --out-root results/sweep/2gpu_2x1 --steps 20 --profile-steps 3 --device rtx3090 --link rtx3090_gpus01 --note=LHS, T-shirt estimator, slop 95",
+ "other_gpu_processes_before": [],
+ "other_gpu_processes_after": [],
+ "step_ms": {
+  "median": 142.17221178114414,
+  "p10": 141.4650585502386,
+  "p90": 142.5598356872797,
+  "min": 141.17928314954042,
+  "max": 143.27341318130493,
+  "n": 20,
+  "spread_pct": 1.472953121801433
+ },
+ "tokens_per_s": 115240.52270651219,
+ "peak_bytes_in_use": 5232620800,
+ "compiled_temp_bytes": 4846703128,
+ "static": {
+  "comm_us": 61784.099175586765,
+  "exposed_us": 24789.715681125745,
+  "overlap": 0.5987686797751176,
+  "upper_bound": 0.9858088836754333,
+  "compute_us": 112389.52010945679,
+  "makespan_us": 137179.23579058252,
+  "collectives": 13,
+  "async_collectives": 12,
+  "payload_bytes": 419479556
+ },
+ "static_xla_tshirt": {
+  "exposed_us": 11993.0,
+  "overlap": 0.8154923076923077
+ },
+ "xla_lhs": {
+  "all_to_all_wasted_cycles": 11981.0,
+  "total_wasted_cycles": 11981.0,
+  "total_cycles": 121104.0,
+  "memory_pressure_peak": 5003968556.0,
+  "cycles_per_microsecond": 1.0,
+  "total_us": 121104.0,
+  "wasted_us": 11981.0,
+  "n_computations": 1
+ },
+ "measured": {
+  "comm_busy_us": 61952.19883333333,
+  "compute_busy_us": 118066.81200000003,
+  "exposed_comm_us": 22094.50549999998,
+  "window_us": 142079.643,
+  "overlap_ratio": 0.6433620449947283
+ },
+ "compute_kernel_check": {
+  "matched_ops": 98,
+  "predicted_us": 54139.939446746015,
+  "measured_us": 87315.28166666666,
+  "ratio_total": 0.6200511343871022,
+  "ratio_median": 0.6058335562621521,
+  "ratio_p10": 0.3145709315939652,
+  "ratio_p90": 1.224675383992362
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "config": {
+  "batch": 4,
+  "seq": 2048,
+  "d_model": 1024,
+  "n_heads": 16,
+  "d_ff_expert": 8192,
+  "d_ff_shared": 8192,
+  "n_experts": 8,
+  "top_k": 2,
+  "capacity_factor": 1.25,
+  "n_layers": 2,
+  "dtype": "bfloat16",
+  "attention": true,
+  "shared_expert": true
+ },
+ "mesh": {
+  "dp": 1,
+  "tp": 1
+ },
+ "mode": "train",
+ "capacity": 2560,
+ "platform": "gpu",
+ "device_kind": "NVIDIA GeForce RTX 5090",
+ "n_devices_used": 1,
+ "jax_version": "0.12.1",
+ "shardy": true,
+ "xla_flags": [],
+ "compile_s": 25.093381019309163,
+ "compiled_memory": {
+  "argument_size_in_bytes": 654352384,
+  "output_size_in_bytes": 620798108,
+  "alias_size_in_bytes": 620797952,
+  "temp_size_in_bytes": 5003120152,
+  "generated_code_size_in_bytes": 2344
+ },
+ "step_ms": {
+  "median": 46.51361424475908,
+  "p10": 46.130431815981865,
+  "p90": 47.478027641773224,
+  "min": 45.90696841478348,
+  "max": 48.010071739554405,
+  "n": 20,
+  "spread_pct": 4.52147905278699
+ },
+ "tokens_per_s": 176120.47855264295,
+ "loss_first_last": [
+  3.3887178897857666,
+  3.3875513076782227
+ ],
+ "peak_bytes_in_use": {
+  "max": 5657473280,
+  "per_device": [
+   5657473280
+  ]
+ }
+}

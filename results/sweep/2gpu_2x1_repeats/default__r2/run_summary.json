@@ -1,0 +1,66 @@
+{
+ "config": {
+  "batch": 8,
+  "seq": 2048,
+  "d_model": 1024,
+  "n_heads": 16,
+  "d_ff_expert": 8192,
+  "d_ff_shared": 8192,
+  "n_experts": 8,
+  "top_k": 2,
+  "capacity_factor": 1.25,
+  "n_layers": 2,
+  "dtype": "bfloat16",
+  "attention": true,
+  "shared_expert": true
+ },
+ "mesh": {
+  "dp": 2,
+  "tp": 1
+ },
+ "mode": "train",
+ "capacity": 2560,
+ "platform": "gpu",
+ "device_kind": "NVIDIA GeForce RTX 3090",
+ "n_devices_used": 2,
+ "jax_version": "0.12.1",
+ "shardy": true,
+ "xla_flags": [
+  "--xla_dump_to=<path>",
+  "--xla_dump_hlo_as_text",
+  "--xla_dump_hlo_module_re=train_step|forward_step",
+  "--xla_dump_hlo_pass_re=legalize-scheduling-annotations|latency-hiding-scheduler",
+  "--xla_dump_disable_metadata=true",
+  "--xla_syntax_sugar_async_ops=false",
+  "--xla_dump_latency_hiding_schedule=true"
+ ],
+ "compile_s": 17.62168368138373,
+ "compiled_memory": {
+  "argument_size_in_bytes": 385916928,
+  "output_size_in_bytes": 352362652,
+  "alias_size_in_bytes": 352362496,
+  "temp_size_in_bytes": 4728155160,
+  "generated_code_size_in_bytes": 1216
+ },
+ "step_ms": {
+  "median": 183.1220188178122,
+  "p10": 179.30526100099087,
+  "p90": 188.60787339508533,
+  "min": 176.55105516314507,
+  "max": 190.36210607737303,
+  "n": 20,
+  "spread_pct": 7.541993586237466
+ },
+ "tokens_per_s": 89470.39851226419,
+ "loss_first_last": [
+  3.3903050422668457,
+  3.3892815113067627
+ ],
+ "peak_bytes_in_use": {
+  "max": 5114072832,
+  "per_device": [
+   5114072832,
+   5114072832
+  ]
+ }
+}

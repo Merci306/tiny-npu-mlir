@@ -31,7 +31,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from analyzer.hlo_parser import parse_module, sanitize_hlo_text  # noqa: E402
-from analyzer.parse_hlo_overlap import collective_role, collective_payload, parse_groups  # noqa: E402
+from analyzer.parse_hlo_overlap import (collective_instr, collective_payload,  # noqa: E402
+                                         collective_role, parse_groups)
 from analyzer.xla_schedule import main_entry_stats  # noqa: E402
 
 STAGES = [
@@ -100,11 +101,11 @@ def stage_counts(text: str) -> dict:
             continue  # the collective inside is counted at its async-start
         for ins in comp.instrs:
             instrs += 1
-            k, role = collective_role(ins, mod)
+            k, role = collective_role(ins, mod, comp)
             if k is not None and role in ("sync", "start"):
                 tag = k + (" (async)" if role == "start" else "")
                 kinds[tag] += 1
-                n, _ = parse_groups(ins, mod)
+                n, _ = parse_groups(collective_instr(ins, mod), mod)
                 payload[k] += collective_payload(k, ins, comp, n)
             if ins.opcode == "copy":
                 copies += 1
@@ -124,7 +125,7 @@ def redundancy(text: str) -> list:
                 users[o].append(ins)
         seen = {}
         for ins in comp.instrs:
-            k, role = collective_role(ins, mod)
+            k, role = collective_role(ins, mod, comp)
             if k is None or role not in ("sync", "start"):
                 continue
             key = (ins.opcode, tuple(ins.operands), ins.attrs.get("replica_groups"),
