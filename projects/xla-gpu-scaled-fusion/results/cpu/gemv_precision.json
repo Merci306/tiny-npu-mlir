@@ -1,0 +1,174 @@
+{
+ "meta": {
+  "device": {
+   "platform": "cpu",
+   "device_kind": "cpu",
+   "jax": "0.12.1",
+   "python": "3.12.13",
+   "jaxlib": "0.12.1"
+  },
+  "command": "python scripts/gemv_precision.py --out results/cpu/gemv_precision.json",
+  "date_utc": "2026-12-17T02:10:13Z"
+ },
+ "rows": [
+  {
+   "shape": "M1_N256_K512",
+   "variant": "bf16_out",
+   "strength_reduced_by_rule": true,
+   "bound_ratio_max": 0.9154426491792337,
+   "rel_rms_mean": 0.0015901238467849871,
+   "rel_max_max": 0.0019565860921847687,
+   "kernels": [
+    "kLoop[convert]",
+    "kLoop[convert]",
+    "dot",
+    "kLoop[convert]"
+   ]
+  },
+  {
+   "shape": "M1_N256_K512",
+   "variant": "f32_out_cast",
+   "strength_reduced_by_rule": true,
+   "bound_ratio_max": 0.9154426491792337,
+   "rel_rms_mean": 0.0015901238467849871,
+   "rel_max_max": 0.0019565860921847687,
+   "kernels": [
+    "kLoop[]",
+    "kCustom[dot]",
+    "kLoop[convert]"
+   ]
+  },
+  {
+   "shape": "M1_N1024_K4096",
+   "variant": "bf16_out",
+   "strength_reduced_by_rule": true,
+   "bound_ratio_max": 0.6988558446546087,
+   "rel_rms_mean": 0.0017534033104442317,
+   "rel_max_max": 0.002371447542249784,
+   "kernels": [
+    "kLoop[]",
+    "kCustom[dot]",
+    "kLoop[]"
+   ]
+  },
+  {
+   "shape": "M1_N1024_K4096",
+   "variant": "f32_out_cast",
+   "strength_reduced_by_rule": true,
+   "bound_ratio_max": 0.6988558446546087,
+   "rel_rms_mean": 0.0017534033104442317,
+   "rel_max_max": 0.002371447542249784,
+   "kernels": [
+    "kLoop[]",
+    "kCustom[dot]",
+    "kLoop[convert]"
+   ]
+  },
+  {
+   "shape": "M1_N2048_K4096",
+   "variant": "bf16_out",
+   "strength_reduced_by_rule": true,
+   "bound_ratio_max": 0.7016445751942919,
+   "rel_rms_mean": 0.0018229765461099954,
+   "rel_max_max": 0.0027319940829931117,
+   "kernels": [
+    "kLoop[]",
+    "kCustom[dot]",
+    "kLoop[]"
+   ]
+  },
+  {
+   "shape": "M1_N2048_K4096",
+   "variant": "f32_out_cast",
+   "strength_reduced_by_rule": true,
+   "bound_ratio_max": 0.7016445751942919,
+   "rel_rms_mean": 0.0018229765461099954,
+   "rel_max_max": 0.0027319940829931117,
+   "kernels": [
+    "kLoop[]",
+    "kCustom[dot]",
+    "kLoop[convert]"
+   ]
+  },
+  {
+   "shape": "M1_N4096_K2048",
+   "variant": "bf16_out",
+   "strength_reduced_by_rule": true,
+   "bound_ratio_max": 0.8812616436409206,
+   "rel_rms_mean": 0.0015871566704887777,
+   "rel_max_max": 0.0032557562443785958,
+   "kernels": [
+    "kLoop[convert]",
+    "kLoop[convert]",
+    "dot",
+    "kLoop[convert]"
+   ]
+  },
+  {
+   "shape": "M1_N4096_K2048",
+   "variant": "f32_out_cast",
+   "strength_reduced_by_rule": true,
+   "bound_ratio_max": 0.8812616436409206,
+   "rel_rms_mean": 0.0015871566703637631,
+   "rel_max_max": 0.0032557562443785958,
+   "kernels": [
+    "kLoop[]",
+    "kCustom[dot]",
+    "kLoop[convert]"
+   ]
+  },
+  {
+   "shape": "M1_N4096_K4096",
+   "variant": "bf16_out",
+   "strength_reduced_by_rule": false,
+   "bound_ratio_max": 0.7883501422987113,
+   "rel_rms_mean": 0.001643742775481528,
+   "rel_max_max": 0.001915364979175395,
+   "kernels": [
+    "kLoop[]",
+    "kCustom[dot]",
+    "kLoop[]"
+   ]
+  },
+  {
+   "shape": "M1_N4096_K4096",
+   "variant": "f32_out_cast",
+   "strength_reduced_by_rule": false,
+   "bound_ratio_max": 0.7883501422987113,
+   "rel_rms_mean": 0.001643742775481528,
+   "rel_max_max": 0.001915364979175395,
+   "kernels": [
+    "kLoop[]",
+    "kCustom[dot]",
+    "kLoop[convert]"
+   ]
+  },
+  {
+   "shape": "M1_N14336_K4096",
+   "variant": "bf16_out",
+   "strength_reduced_by_rule": false,
+   "bound_ratio_max": 0.7896593416114581,
+   "rel_rms_mean": 0.0017032609912611008,
+   "rel_max_max": 0.002846891912678713,
+   "kernels": [
+    "kLoop[convert]",
+    "kLoop[convert]",
+    "dot",
+    "kLoop[convert]"
+   ]
+  },
+  {
+   "shape": "M1_N14336_K4096",
+   "variant": "f32_out_cast",
+   "strength_reduced_by_rule": false,
+   "bound_ratio_max": 0.7896593416114581,
+   "rel_rms_mean": 0.0017032609861687518,
+   "rel_max_max": 0.002846891912678713,
+   "kernels": [
+    "kLoop[]",
+    "kCustom[dot]",
+    "kLoop[convert]"
+   ]
+  }
+ ]
+}

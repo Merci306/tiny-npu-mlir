@@ -1,0 +1,5083 @@
+{
+ "meta": {
+  "device": {
+   "platform": "gpu",
+   "device_kind": "NVIDIA GeForce RTX 5090",
+   "jax": "0.12.1",
+   "python": "3.13.13",
+   "compute_capability": "12.0",
+   "jaxlib": "0.12.1"
+  },
+  "suite": "attn",
+  "argv": [
+   "--suite",
+   "attn",
+   "--out",
+   "results/cuda_sm120/bench_attn.json"
+  ],
+  "command": "python scripts/bench_shapes.py --suite attn --out results/cuda_sm120/bench_attn.json",
+  "date_utc": "2026-12-16T11:14:06Z"
+ },
+ "records": [
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "1,1,4096",
+   "compile_s": 1.381262168288231,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "128",
+        "8"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "loop_exponential_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "exponential",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "64",
+        "8"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 4,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "8",
+        "4"
+       ]
+      ],
+      "num_warps": "2",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "convert",
+      "reduce"
+     ]
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 10.0,
+    "last_util_pct": 1
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "1",
+    "memory_used_mib": "26967",
+    "sm_clock_mhz": "2475",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692",
+     "1597966, 4622"
+    ]
+   },
+   "kernels_per_call": 8,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot",
+     "median_us": 6.2725
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 1.952
+    },
+    {
+     "name": "loop_exponential_fusion",
+     "median_us": 1.024
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 1.888
+    },
+    {
+     "name": "loop_convert_fusion",
+     "median_us": 0.992
+    },
+    {
+     "name": "gemm_fusion_dot_3",
+     "median_us": 6.016
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "median_us": 1.056
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 0.832
+    }
+   ],
+   "busy_us": {
+    "median": 20.1115,
+    "min": 19.682,
+    "max": 21.856,
+    "p10": 19.808,
+    "p90": 20.449,
+    "n": 30,
+    "rel_spread_p10_p90": 0.03187231186137294
+   },
+   "span_us": {
+    "median": 19.904,
+    "min": 19.456,
+    "max": 21.632,
+    "p10": 19.616,
+    "p90": 20.288,
+    "n": 30,
+    "rel_spread_p10_p90": 0.033762057877813535
+   },
+   "wall_us": {
+    "median": 49.30134862661362,
+    "min": 31.104646623134613,
+    "max": 117.7692785859108,
+    "p10": 31.104646623134613,
+    "p90": 65.08778780698776,
+    "n": 7,
+    "rel_spread_p10_p90": 0.6892943525992823
+   },
+   "input_copies": 32,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "1",
+    "memory_used_mib": "26969",
+    "sm_clock_mhz": "2475",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692",
+     "1597966, 4622"
+    ]
+   },
+   "flops": 67108864.0,
+   "min_bytes": 16793600,
+   "mode": "gqa.xla_einsum",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B8_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "8,1,4096",
+   "compile_s": 3.133344253525138,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "64",
+        "8"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "subtract"
+     ]
+    },
+    {
+     "name": "wrapped_transpose",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "128",
+        "8"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "32",
+        "4"
+       ]
+      ],
+      "num_warps": "2",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "convert",
+      "reduce"
+     ]
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "4",
+        "32"
+       ]
+      ],
+      "num_warps": "1",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 85.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22342",
+    "sm_clock_mhz": "180",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 8,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot",
+     "median_us": 42.353
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 2.432
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 2.4
+    },
+    {
+     "name": "loop_convert_fusion",
+     "median_us": 2.1445
+    },
+    {
+     "name": "wrapped_transpose",
+     "median_us": 56.577
+    },
+    {
+     "name": "gemm_fusion_dot_3",
+     "median_us": 15.952
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "median_us": 1.664
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 1.152
+    }
+   ],
+   "busy_us": {
+    "median": 124.6575,
+    "min": 122.85,
+    "max": 128.128,
+    "p10": 123.523,
+    "p90": 125.922,
+    "n": 30,
+    "rel_spread_p10_p90": 0.019244730561739174
+   },
+   "span_us": {
+    "median": 124.0655,
+    "min": 122.402,
+    "max": 127.201,
+    "p10": 122.786,
+    "p90": 124.77,
+    "n": 30,
+    "rel_spread_p10_p90": 0.015991552849099828
+   },
+   "wall_us": {
+    "median": 131.7264884710312,
+    "min": 128.8103312253952,
+    "max": 137.83518224954605,
+    "p10": 128.8103312253952,
+    "p90": 134.88031923770905,
+    "n": 7,
+    "rel_spread_p10_p90": 0.04608023855163142
+   },
+   "input_copies": 4,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22854",
+    "sm_clock_mhz": "180",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 536870912.0,
+   "min_bytes": 134348800,
+   "mode": "gqa.xla_einsum",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B32_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "32,1,4096",
+   "compile_s": 0.8404414262622595,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "32",
+        "8"
+       ]
+      ],
+      "num_warps": "2",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "subtract"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "8",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 2,
+      "num_ctas": 1
+     },
+     "contains": [
+      "convert",
+      "dot",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.9,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "23878",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 5,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot",
+     "median_us": 164.59300000000002
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 5.44
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 4.416
+    },
+    {
+     "name": "loop_convert_fusion",
+     "median_us": 4.9435
+    },
+    {
+     "name": "gemm_fusion_dot_1",
+     "median_us": 166.529
+    }
+   ],
+   "busy_us": {
+    "median": 345.778,
+    "min": 344.514,
+    "max": 347.842,
+    "p10": 345.249,
+    "p90": 346.689,
+    "n": 30,
+    "rel_spread_p10_p90": 0.004164521745165967
+   },
+   "span_us": {
+    "median": 345.666,
+    "min": 344.418,
+    "max": 347.746,
+    "p10": 345.09,
+    "p90": 346.561,
+    "n": 30,
+    "rel_spread_p10_p90": 0.00425555304831833
+   },
+   "wall_us": {
+    "median": 358.8039427995682,
+    "min": 353.5766527056694,
+    "max": 361.7997467517853,
+    "p10": 353.5766527056694,
+    "p90": 359.4350069761276,
+    "n": 7,
+    "rel_spread_p10_p90": 0.016327452326048607
+   },
+   "input_copies": 1,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "23882",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 2147483648.0,
+   "min_bytes": 537395200,
+   "mode": "gqa.xla_einsum",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B64_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "64,1,4096",
+   "compile_s": 0.9645154904574156,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "16",
+        "8"
+       ]
+      ],
+      "num_warps": "2",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "subtract"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "8",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "convert",
+      "dot",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 5,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot",
+     "median_us": 328.898
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 14.912
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 6.72
+    },
+    {
+     "name": "loop_convert_fusion",
+     "median_us": 8.5445
+    },
+    {
+     "name": "gemm_fusion_dot_1",
+     "median_us": 333.154
+    }
+   ],
+   "busy_us": {
+    "median": 692.1804999999999,
+    "min": 691.14,
+    "max": 694.308,
+    "p10": 691.492,
+    "p90": 693.636,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0030974579607486855
+   },
+   "span_us": {
+    "median": 691.4929999999999,
+    "min": 690.532,
+    "max": 693.765,
+    "p10": 690.789,
+    "p90": 692.964,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0031453680659096596
+   },
+   "wall_us": {
+    "median": 704.6715915203094,
+    "min": 702.0333409309387,
+    "max": 706.0836255550385,
+    "p10": 702.0333409309387,
+    "p90": 705.3995132446289,
+    "n": 7,
+    "rel_spread_p10_p90": 0.004776937731273886
+   },
+   "input_copies": 1,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2467",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 4294967296.0,
+   "min_bytes": 1074790400,
+   "mode": "gqa.xla_einsum",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq512_Skv512_Hq32_Hkv8_D128",
+   "shape_tuple": "1,512,512",
+   "compile_s": 1.5252007357776165,
+   "kernel_ops": [
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "128",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "iota",
+      "reduce",
+      "select"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 2,
+      "num_ctas": 1
+     },
+     "contains": [
+      "convert",
+      "dot"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.8,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 7,
+   "kernels": [
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 4.096
+    },
+    {
+     "name": "gemm_fusion_dot_2",
+     "median_us": 19.759999999999998
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 9.056
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 8.064
+    },
+    {
+     "name": "input_transpose_fusion_1",
+     "median_us": 9.52
+    },
+    {
+     "name": "gemm_fusion_dot_3",
+     "median_us": 18.528
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 2.432
+    }
+   ],
+   "busy_us": {
+    "median": 71.872,
+    "min": 69.792,
+    "max": 76.032,
+    "p10": 70.049,
+    "p90": 73.664,
+    "n": 30,
+    "rel_spread_p10_p90": 0.05029775155832584
+   },
+   "span_us": {
+    "median": 70.561,
+    "min": 68.481,
+    "max": 74.752,
+    "p10": 68.769,
+    "p90": 72.449,
+    "n": 30,
+    "rel_spread_p10_p90": 0.052153455875058354
+   },
+   "wall_us": {
+    "median": 71.3951513171196,
+    "min": 71.11538201570511,
+    "max": 71.63252681493759,
+    "p10": 71.11538201570511,
+    "p90": 71.47137075662613,
+    "n": 7,
+    "rel_spread_p10_p90": 0.0049861753123795005
+   },
+   "input_copies": 64,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 2147483648.0,
+   "min_bytes": 10485760,
+   "mode": "gqa.xla_einsum",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq1024_Skv1024_Hq32_Hkv8_D128",
+   "shape_tuple": "1,1024,1024",
+   "compile_s": 1.3933517392724752,
+   "kernel_ops": [
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "iota",
+      "reduce",
+      "select"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "convert",
+      "dot"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.9,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 7,
+   "kernels": [
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 6.56
+    },
+    {
+     "name": "gemm_fusion_dot_2",
+     "median_us": 82.224
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 71.9045
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 73.6485
+    },
+    {
+     "name": "input_transpose_fusion_1",
+     "median_us": 92.929
+    },
+    {
+     "name": "gemm_fusion_dot_3",
+     "median_us": 53.0085
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 4.224
+    }
+   ],
+   "busy_us": {
+    "median": 384.515,
+    "min": 372.994,
+    "max": 393.603,
+    "p10": 380.579,
+    "p90": 389.154,
+    "n": 30,
+    "rel_spread_p10_p90": 0.022300820514154166
+   },
+   "span_us": {
+    "median": 380.931,
+    "min": 370.114,
+    "max": 389.635,
+    "p10": 375.619,
+    "p90": 385.379,
+    "n": 30,
+    "rel_spread_p10_p90": 0.025621438003207906
+   },
+   "wall_us": {
+    "median": 388.9628127217293,
+    "min": 384.8470374941826,
+    "max": 391.53940975666046,
+    "p10": 384.8470374941826,
+    "p90": 390.58443158864975,
+    "n": 7,
+    "rel_spread_p10_p90": 0.014750495180555458
+   },
+   "input_copies": 43,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "4",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 8589934592.0,
+   "min_bytes": 20971520,
+   "mode": "gqa.xla_einsum",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq2048_Skv2048_Hq32_Hkv8_D128",
+   "shape_tuple": "1,2048,2048",
+   "compile_s": 1.8802559077739716,
+   "kernel_ops": [
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "32"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "iota",
+      "reduce",
+      "select"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "convert",
+      "dot"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 7,
+   "kernels": [
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 11.232
+    },
+    {
+     "name": "gemm_fusion_dot_2",
+     "median_us": 340.85
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 320.49850000000004
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 331.2505
+    },
+    {
+     "name": "input_transpose_fusion_1",
+     "median_us": 471.555
+    },
+    {
+     "name": "gemm_fusion_dot_3",
+     "median_us": 209.809
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 7.616
+    }
+   ],
+   "busy_us": {
+    "median": 1693.675,
+    "min": 1683.724,
+    "max": 1716.649,
+    "p10": 1686.603,
+    "p90": 1700.779,
+    "n": 30,
+    "rel_spread_p10_p90": 0.008369964721685053
+   },
+   "span_us": {
+    "median": 1690.859,
+    "min": 1681.131,
+    "max": 1713.963,
+    "p10": 1683.978,
+    "p90": 1698.411,
+    "n": 30,
+    "rel_spread_p10_p90": 0.008535898025796351
+   },
+   "wall_us": {
+    "median": 1700.9588703513145,
+    "min": 1696.767434477806,
+    "max": 1703.8452252745628,
+    "p10": 1696.767434477806,
+    "p90": 1703.3275961875916,
+    "n": 7,
+    "rel_spread_p10_p90": 0.0038567432899953256
+   },
+   "input_copies": 22,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25932",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 34359738368.0,
+   "min_bytes": 41943040,
+   "mode": "gqa.xla_einsum",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq4096_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "1,4096,4096",
+   "compile_s": 3.3950923942029476,
+   "kernel_ops": [
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "iota",
+      "reduce",
+      "select"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "128",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "convert",
+      "dot"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.8,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "30028",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 7,
+   "kernels": [
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 28.72
+    },
+    {
+     "name": "gemm_fusion_dot_2",
+     "median_us": 1340.0005
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 1308.641
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 1265.4560000000001
+    },
+    {
+     "name": "input_transpose_fusion_1",
+     "median_us": 2011.3285
+    },
+    {
+     "name": "gemm_fusion_dot_3",
+     "median_us": 767.1205
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 18.863999999999997
+    }
+   ],
+   "busy_us": {
+    "median": 6742.4335,
+    "min": 6730.786,
+    "max": 6752.74,
+    "p10": 6733.73,
+    "p90": 6747.874,
+    "n": 30,
+    "rel_spread_p10_p90": 0.002097758917459139
+   },
+   "span_us": {
+    "median": 6740.306500000001,
+    "min": 6728.547,
+    "max": 6750.723,
+    "p10": 6731.875,
+    "p90": 6745.666,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0020460493895938063
+   },
+   "wall_us": {
+    "median": 6744.068190455437,
+    "min": 6742.952018976212,
+    "max": 6755.071394145489,
+    "p10": 6742.952018976212,
+    "p90": 6745.256371796131,
+    "n": 7,
+    "rel_spread_p10_p90": 0.0003416858719164241
+   },
+   "input_copies": 11,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "99",
+    "memory_used_mib": "30028",
+    "sm_clock_mhz": "2775",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 137438953472.0,
+   "min_bytes": 83886080,
+   "mode": "gqa.xla_einsum",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "1,1,4096",
+   "compile_s": 0.19081200659275055,
+   "kernel_ops": [
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "loop_exponential_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "exponential",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22336",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 7,
+   "kernels": [
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x1_tn_align2>(cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x1_tn_align2::Params)",
+     "median_us": 7.2965
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 1.952
+    },
+    {
+     "name": "loop_exponential_fusion",
+     "median_us": 1.056
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 1.824
+    },
+    {
+     "name": "loop_convert_fusion",
+     "median_us": 0.9924999999999999
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_nt_align2>(cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_nt_align2::Params)",
+     "median_us": 31.616
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 0.832
+    }
+   ],
+   "busy_us": {
+    "median": 45.442499999999995,
+    "min": 44.48,
+    "max": 49.184,
+    "p10": 44.767,
+    "p90": 46.271,
+    "n": 30,
+    "rel_spread_p10_p90": 0.033096770644220674
+   },
+   "span_us": {
+    "median": 45.953,
+    "min": 44.992,
+    "max": 49.696,
+    "p10": 45.281,
+    "p90": 46.816,
+    "n": 30,
+    "rel_spread_p10_p90": 0.03340369507975548
+   },
+   "wall_us": {
+    "median": 53.82359027862549,
+    "min": 49.38643425703049,
+    "max": 54.10127341747284,
+    "p10": 49.38643425703049,
+    "p90": 54.077282547950745,
+    "n": 7,
+    "rel_spread_p10_p90": 0.08715227406119534
+   },
+   "input_copies": 32,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22338",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 67108864.0,
+   "min_bytes": 16793600,
+   "mode": "gqa.cublas_einsum",
+   "xla_flags_extra": "--xla_gpu_enable_triton_gemm=false"
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B8_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "8,1,4096",
+   "compile_s": 0.2266823910176754,
+   "kernel_ops": [
+    {
+     "name": "wrapped_transpose.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "subtract"
+     ]
+    },
+    {
+     "name": "wrapped_transpose",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22340",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 8,
+   "kernels": [
+    {
+     "name": "wrapped_transpose_1",
+     "median_us": 54.976
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x1_tn_align2>(cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x1_tn_align2::Params)",
+     "median_us": 26.192
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 2.016
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 2.304
+    },
+    {
+     "name": "loop_convert_fusion",
+     "median_us": 2.048
+    },
+    {
+     "name": "wrapped_transpose_1",
+     "median_us": 60.784
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_nt_align2>(cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_nt_align2::Params)",
+     "median_us": 34.3845
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 0.864
+    }
+   ],
+   "busy_us": {
+    "median": 183.745,
+    "min": 181.504,
+    "max": 187.169,
+    "p10": 182.048,
+    "p90": 185.505,
+    "n": 30,
+    "rel_spread_p10_p90": 0.01881411739094938
+   },
+   "span_us": {
+    "median": 183.42450000000002,
+    "min": 181.217,
+    "max": 186.945,
+    "p10": 181.696,
+    "p90": 185.409,
+    "n": 30,
+    "rel_spread_p10_p90": 0.020242661149410212
+   },
+   "wall_us": {
+    "median": 190.50601869821548,
+    "min": 187.36910074949265,
+    "max": 193.42392683029175,
+    "p10": 187.36910074949265,
+    "p90": 191.00908190011978,
+    "n": 7,
+    "rel_spread_p10_p90": 0.01910690893390253
+   },
+   "input_copies": 4,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22854",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 536870912.0,
+   "min_bytes": 134348800,
+   "mode": "gqa.cublas_einsum",
+   "xla_flags_extra": "--xla_gpu_enable_triton_gemm=false"
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B32_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "32,1,4096",
+   "compile_s": 0.22030165418982506,
+   "kernel_ops": [
+    {
+     "name": "wrapped_transpose.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "subtract"
+     ]
+    },
+    {
+     "name": "wrapped_transpose",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "23878",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 8,
+   "kernels": [
+    {
+     "name": "wrapped_transpose_1",
+     "median_us": 324.58
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x1_tn_align2>(cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x1_tn_align2::Params)",
+     "median_us": 177.874
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 4.592
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 4.768
+    },
+    {
+     "name": "loop_convert_fusion",
+     "median_us": 5.024
+    },
+    {
+     "name": "wrapped_transpose_1",
+     "median_us": 323.572
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x128_64x3_nt_align2>(cutlass_80_tensorop_s16816gemm_bf16_64x128_64x3_nt_align2::Params)",
+     "median_us": 174.72199999999998
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 1.472
+    }
+   ],
+   "busy_us": {
+    "median": 1016.8115,
+    "min": 1013.004,
+    "max": 1023.819,
+    "p10": 1014.413,
+    "p90": 1020.397,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0058850632590210054
+   },
+   "span_us": {
+    "median": 1015.2605,
+    "min": 1011.34,
+    "max": 1022.252,
+    "p10": 1012.877,
+    "p90": 1018.989,
+    "n": 30,
+    "rel_spread_p10_p90": 0.006020129809049086
+   },
+   "wall_us": {
+    "median": 1028.9035364985466,
+    "min": 1026.0779038071632,
+    "max": 1031.7715629935265,
+    "p10": 1026.0779038071632,
+    "p90": 1029.3781012296677,
+    "n": 7,
+    "rel_spread_p10_p90": 0.0032074896289454894
+   },
+   "input_copies": 1,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "23880",
+    "sm_clock_mhz": "2505",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 2147483648.0,
+   "min_bytes": 537395200,
+   "mode": "gqa.cublas_einsum",
+   "xla_flags_extra": "--xla_gpu_enable_triton_gemm=false"
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B64_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "64,1,4096",
+   "compile_s": 0.20625404454767704,
+   "kernel_ops": [
+    {
+     "name": "wrapped_transpose.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "subtract"
+     ]
+    },
+    {
+     "name": "wrapped_transpose",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.8,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 8,
+   "kernels": [
+    {
+     "name": "wrapped_transpose_1",
+     "median_us": 677.829
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x1_tn_align2>(cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x1_tn_align2::Params)",
+     "median_us": 371.731
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 15.712
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 6.656
+    },
+    {
+     "name": "loop_convert_fusion",
+     "median_us": 8.576
+    },
+    {
+     "name": "wrapped_transpose_1",
+     "median_us": 678.95
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_64x6_nt_align2>(cutlass_80_tensorop_s16816gemm_bf16_64x64_64x6_nt_align2::Params)",
+     "median_us": 354.851
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 1.6
+    }
+   ],
+   "busy_us": {
+    "median": 2117.584,
+    "min": 2108.625,
+    "max": 2131.154,
+    "p10": 2111.12,
+    "p90": 2126.032,
+    "n": 30,
+    "rel_spread_p10_p90": 0.007041987472515972
+   },
+   "span_us": {
+    "median": 2116.673,
+    "min": 2107.601,
+    "max": 2130.577,
+    "p10": 2110.513,
+    "p90": 2124.978,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0068338378200128915
+   },
+   "wall_us": {
+    "median": 2132.311500608921,
+    "min": 2124.914899468422,
+    "max": 2135.2609246969223,
+    "p10": 2124.914899468422,
+    "p90": 2133.173756301403,
+    "n": 7,
+    "rel_spread_p10_p90": 0.0038731943389240455
+   },
+   "input_copies": 1,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "45",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2527",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 4294967296.0,
+   "min_bytes": 1074790400,
+   "mode": "gqa.cublas_einsum",
+   "xla_flags_extra": "--xla_gpu_enable_triton_gemm=false"
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq512_Skv512_Hq32_Hkv8_D128",
+   "shape_tuple": "1,512,512",
+   "compile_s": 0.22689571976661682,
+   "kernel_ops": [
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "iota",
+      "reduce",
+      "select"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "convert",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 7,
+   "kernels": [
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 4.448
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tn_align8>(cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tn_align8::Params)",
+     "median_us": 20.416
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 8.256
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 7.936
+    },
+    {
+     "name": "input_transpose_fusion_1",
+     "median_us": 9.408
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tt_align8>(cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tt_align8::Params)",
+     "median_us": 17.857
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 2.88
+    }
+   ],
+   "busy_us": {
+    "median": 71.2645,
+    "min": 69.664,
+    "max": 78.465,
+    "p10": 69.824,
+    "p90": 72.288,
+    "n": 30,
+    "rel_spread_p10_p90": 0.034575419739140786
+   },
+   "span_us": {
+    "median": 71.745,
+    "min": 70.176,
+    "max": 79.041,
+    "p10": 70.305,
+    "p90": 72.864,
+    "n": 30,
+    "rel_spread_p10_p90": 0.03566799080075263
+   },
+   "wall_us": {
+    "median": 75.20142942667007,
+    "min": 74.36543703079224,
+    "max": 79.12524044513702,
+    "p10": 74.36543703079224,
+    "p90": 77.84072309732437,
+    "n": 7,
+    "rel_spread_p10_p90": 0.046213032026484725
+   },
+   "input_copies": 64,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "29",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 2147483648.0,
+   "min_bytes": 10485760,
+   "mode": "gqa.cublas_einsum",
+   "xla_flags_extra": "--xla_gpu_enable_triton_gemm=false"
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq1024_Skv1024_Hq32_Hkv8_D128",
+   "shape_tuple": "1,1024,1024",
+   "compile_s": 0.2967361565679312,
+   "kernel_ops": [
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "iota",
+      "reduce",
+      "select"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "4",
+        "4",
+        "1024"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "convert",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.9,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 7,
+   "kernels": [
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 6.816
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tn_align8>(cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tn_align8::Params)",
+     "median_us": 84.993
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 69.9045
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 77.217
+    },
+    {
+     "name": "input_transpose_fusion_1",
+     "median_us": 94.417
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tt_align8>(cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tt_align8::Params)",
+     "median_us": 55.84
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 4.8
+    }
+   ],
+   "busy_us": {
+    "median": 393.251,
+    "min": 388.705,
+    "max": 398.818,
+    "p10": 390.403,
+    "p90": 396.356,
+    "n": 30,
+    "rel_spread_p10_p90": 0.015137914461755914
+   },
+   "span_us": {
+    "median": 392.067,
+    "min": 387.842,
+    "max": 397.507,
+    "p10": 389.411,
+    "p90": 394.947,
+    "n": 30,
+    "rel_spread_p10_p90": 0.014120035606159155
+   },
+   "wall_us": {
+    "median": 405.65215051174164,
+    "min": 398.61224591732025,
+    "max": 407.66384452581406,
+    "p10": 398.61224591732025,
+    "p90": 406.94572031497955,
+    "n": 7,
+    "rel_spread_p10_p90": 0.020543400021783165
+   },
+   "input_copies": 43,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 8589934592.0,
+   "min_bytes": 20971520,
+   "mode": "gqa.cublas_einsum",
+   "xla_flags_extra": "--xla_gpu_enable_triton_gemm=false"
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq2048_Skv2048_Hq32_Hkv8_D128",
+   "shape_tuple": "1,2048,2048",
+   "compile_s": 0.2232157438993454,
+   "kernel_ops": [
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "iota",
+      "reduce",
+      "select"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "convert",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.8,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 7,
+   "kernels": [
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 11.424
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_32x32_128x1_tn_align8>(cutlass_80_wmma_tensorop_s161616gemm_bf16_32x32_128x1_tn_align8::Params)",
+     "median_us": 441.60249999999996
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 309.5855
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 328.802
+    },
+    {
+     "name": "input_transpose_fusion_1",
+     "median_us": 473.1865
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tt_align8>(cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tt_align8::Params)",
+     "median_us": 217.6015
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 13.344
+    }
+   ],
+   "busy_us": {
+    "median": 1796.65,
+    "min": 1784.842,
+    "max": 1843.947,
+    "p10": 1785.963,
+    "p90": 1800.074,
+    "n": 30,
+    "rel_spread_p10_p90": 0.007854061725990095
+   },
+   "span_us": {
+    "median": 1796.0904999999998,
+    "min": 1784.49,
+    "max": 1843.275,
+    "p10": 1785.483,
+    "p90": 1799.627,
+    "n": 30,
+    "rel_spread_p10_p90": 0.007874881583082817
+   },
+   "wall_us": {
+    "median": 1773.7967520952225,
+    "min": 1760.3560164570808,
+    "max": 1808.2387000322342,
+    "p10": 1760.3560164570808,
+    "p90": 1807.5399100780487,
+    "n": 7,
+    "rel_spread_p10_p90": 0.02660050739479249
+   },
+   "input_copies": 22,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2355",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 34359738368.0,
+   "min_bytes": 41943040,
+   "mode": "gqa.cublas_einsum",
+   "xla_flags_extra": "--xla_gpu_enable_triton_gemm=false"
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq4096_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "1,4096,4096",
+   "compile_s": 0.37086191587150097,
+   "kernel_ops": [
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "iota",
+      "reduce",
+      "select"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "convert",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.8,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "30026",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 7,
+   "kernels": [
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 26.944
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_32x32_128x1_tn_align8>(cutlass_80_wmma_tensorop_s161616gemm_bf16_32x32_128x1_tn_align8::Params)",
+     "median_us": 1760.1399999999999
+    },
+    {
+     "name": "input_reduce_fusion_1",
+     "median_us": 1294.441
+    },
+    {
+     "name": "input_reduce_fusion",
+     "median_us": 1265.4650000000001
+    },
+    {
+     "name": "input_transpose_fusion_1",
+     "median_us": 2015.63
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tt_align8>(cutlass_80_tensorop_s16816gemm_bf16_64x64_32x6_tt_align8::Params)",
+     "median_us": 757.605
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 38.320499999999996
+    }
+   ],
+   "busy_us": {
+    "median": 7160.4015,
+    "min": 7146.033,
+    "max": 7216.082,
+    "p10": 7151.665,
+    "p90": 7189.779,
+    "n": 30,
+    "rel_spread_p10_p90": 0.005322885874486296
+   },
+   "span_us": {
+    "median": 7160.114,
+    "min": 7145.905,
+    "max": 7216.018,
+    "p10": 7151.505,
+    "p90": 7189.619,
+    "n": 30,
+    "rel_spread_p10_p90": 0.005323099604279985
+   },
+   "wall_us": {
+    "median": 7046.8199253082275,
+    "min": 7042.241618037224,
+    "max": 7150.4296362400055,
+    "p10": 7042.241618037224,
+    "p90": 7051.884643733501,
+    "n": 7,
+    "rel_spread_p10_p90": 0.001368422323613702
+   },
+   "input_copies": 11,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "100",
+    "memory_used_mib": "30028",
+    "sm_clock_mhz": "2587",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 137438953472.0,
+   "min_bytes": 83886080,
+   "mode": "gqa.cublas_einsum",
+   "xla_flags_extra": "--xla_gpu_enable_triton_gemm=false"
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B1_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "1,1,4096",
+   "compile_s": 0.880810409784317,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "8",
+        "128"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply"
+     ]
+    },
+    {
+     "name": "fusion.7",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "1",
+        "4096"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "64",
+        "8"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 4,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "reduce"
+     ]
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "4",
+        "32"
+       ]
+      ],
+      "num_warps": "1",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.9,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22336",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 5,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot",
+     "median_us": 6.272
+    },
+    {
+     "name": "fusion_7",
+     "median_us": 1.792
+    },
+    {
+     "name": "gemm_fusion_dot_2",
+     "median_us": 6.2085
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "median_us": 0.8
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 0.896
+    }
+   ],
+   "busy_us": {
+    "median": 15.9525,
+    "min": 15.456,
+    "max": 17.76,
+    "p10": 15.584,
+    "p90": 16.482,
+    "n": 30,
+    "rel_spread_p10_p90": 0.056292117223005776
+   },
+   "span_us": {
+    "median": 15.472,
+    "min": 15.072,
+    "max": 17.216,
+    "p10": 15.104,
+    "p90": 16.0,
+    "n": 30,
+    "rel_spread_p10_p90": 0.05791106514994835
+   },
+   "wall_us": {
+    "median": 20.938068628311157,
+    "min": 19.16244626045227,
+    "max": 21.125338971614838,
+    "p10": 19.16244626045227,
+    "p90": 21.093599498271942,
+    "n": 7,
+    "rel_spread_p10_p90": 0.09223167963106617
+   },
+   "input_copies": 32,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22338",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 67108864.0,
+   "min_bytes": 16793600,
+   "mode": "gqa.sdpa_xla",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B8_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "8,1,4096",
+   "compile_s": 0.706255542114377,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "8",
+        "32"
+       ]
+      ],
+      "num_warps": "2",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "fusion.9",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "1",
+        "4096"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "wrapped_transpose",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "64",
+        "8"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 5,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "reduce"
+     ]
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "4",
+        "32"
+       ]
+      ],
+      "num_warps": "1",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22340",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 6,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot",
+     "median_us": 46.656
+    },
+    {
+     "name": "fusion_9",
+     "median_us": 3.168
+    },
+    {
+     "name": "wrapped_transpose",
+     "median_us": 55.2645
+    },
+    {
+     "name": "gemm_fusion_dot_2",
+     "median_us": 12.464
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "median_us": 1.184
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "median_us": 1.28
+    }
+   ],
+   "busy_us": {
+    "median": 119.84,
+    "min": 117.985,
+    "max": 121.986,
+    "p10": 118.528,
+    "p90": 121.217,
+    "n": 30,
+    "rel_spread_p10_p90": 0.022438251001335053
+   },
+   "span_us": {
+    "median": 119.137,
+    "min": 117.601,
+    "max": 121.057,
+    "p10": 118.08,
+    "p90": 120.288,
+    "n": 30,
+    "rel_spread_p10_p90": 0.01853328520946472
+   },
+   "wall_us": {
+    "median": 127.5469735264778,
+    "min": 125.70377439260483,
+    "max": 129.99631464481354,
+    "p10": 125.70377439260483,
+    "p90": 128.9881020784378,
+    "n": 7,
+    "rel_spread_p10_p90": 0.025749946039693175
+   },
+   "input_copies": 4,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22852",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 536870912.0,
+   "min_bytes": 134348800,
+   "mode": "gqa.sdpa_xla",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B32_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "32,1,4096",
+   "compile_s": 1.0081093721091747,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "8",
+        "32"
+       ]
+      ],
+      "num_warps": "2",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "fusion.7",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "1",
+        "4096"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "8",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "23876",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 3,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot",
+     "median_us": 165.07299999999998
+    },
+    {
+     "name": "fusion_7",
+     "median_us": 8.064499999999999
+    },
+    {
+     "name": "gemm_fusion_dot_1",
+     "median_us": 166.19299999999998
+    }
+   ],
+   "busy_us": {
+    "median": 339.3935,
+    "min": 338.338,
+    "max": 340.993,
+    "p10": 338.626,
+    "p90": 340.513,
+    "n": 30,
+    "rel_spread_p10_p90": 0.005559917912393727
+   },
+   "span_us": {
+    "median": 338.945,
+    "min": 337.922,
+    "max": 340.577,
+    "p10": 338.21,
+    "p90": 340.161,
+    "n": 30,
+    "rel_spread_p10_p90": 0.005756096121789735
+   },
+   "wall_us": {
+    "median": 346.13844007253647,
+    "min": 343.2844206690788,
+    "max": 348.49539399147034,
+    "p10": 343.2844206690788,
+    "p90": 347.7548435330391,
+    "n": 7,
+    "rel_spread_p10_p90": 0.012915129746997902
+   },
+   "input_copies": 1,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "23880",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 2147483648.0,
+   "min_bytes": 537395200,
+   "mode": "gqa.sdpa_xla",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B64_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "64,1,4096",
+   "compile_s": 1.0097632687538862,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "8",
+        "16"
+       ]
+      ],
+      "num_warps": "2",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "fusion.7",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "1",
+        "4096"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "8",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot",
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 3,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot",
+     "median_us": 329.13800000000003
+    },
+    {
+     "name": "fusion_7",
+     "median_us": 16.704
+    },
+    {
+     "name": "gemm_fusion_dot_1",
+     "median_us": 333.938
+    }
+   ],
+   "busy_us": {
+    "median": 679.9875,
+    "min": 678.467,
+    "max": 682.531,
+    "p10": 678.915,
+    "p90": 680.675,
+    "n": 30,
+    "rel_spread_p10_p90": 0.002588282872846914
+   },
+   "span_us": {
+    "median": 679.6510000000001,
+    "min": 678.083,
+    "max": 682.147,
+    "p10": 678.531,
+    "p90": 680.291,
+    "n": 30,
+    "rel_spread_p10_p90": 0.002589564349938578
+   },
+   "wall_us": {
+    "median": 691.3939863443375,
+    "min": 687.3514130711555,
+    "max": 693.3316215872765,
+    "p10": 687.3514130711555,
+    "p90": 692.9972022771835,
+    "n": 7,
+    "rel_spread_p10_p90": 0.008165806063601183
+   },
+   "input_copies": 1,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "7",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 4294967296.0,
+   "min_bytes": 1074790400,
+   "mode": "gqa.sdpa_xla",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B1_Sq512_Skv512_Hq32_Hkv8_D128",
+   "shape_tuple": "1,512,512",
+   "compile_s": 1.4846627842634916,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "fusion.10",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "8",
+        "4",
+        "1",
+        "512"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.8,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 4,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot_2",
+     "median_us": 17.6485
+    },
+    {
+     "name": "fusion_10",
+     "median_us": 16.352
+    },
+    {
+     "name": "gemm_fusion_dot_3",
+     "median_us": 17.44
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 2.304
+    }
+   ],
+   "busy_us": {
+    "median": 53.696,
+    "min": 52.576,
+    "max": 60.256,
+    "p10": 52.801,
+    "p90": 54.466,
+    "n": 30,
+    "rel_spread_p10_p90": 0.031007896305125134
+   },
+   "span_us": {
+    "median": 52.9765,
+    "min": 51.904,
+    "max": 59.296,
+    "p10": 52.161,
+    "p90": 53.697,
+    "n": 30,
+    "rel_spread_p10_p90": 0.028993987900295438
+   },
+   "wall_us": {
+    "median": 60.32455712556839,
+    "min": 57.30465054512024,
+    "max": 61.55963987112045,
+    "p10": 57.30465054512024,
+    "p90": 61.37341260910034,
+    "n": 7,
+    "rel_spread_p10_p90": 0.06744785635990305
+   },
+   "input_copies": 64,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 2147483648.0,
+   "min_bytes": 10485760,
+   "mode": "gqa.sdpa_xla",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B1_Sq1024_Skv1024_Hq32_Hkv8_D128",
+   "shape_tuple": "1,1024,1024",
+   "compile_s": 1.4775460697710514,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "fusion.10",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "4",
+        "4",
+        "1",
+        "1024"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 4,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot_2",
+     "median_us": 86.57650000000001
+    },
+    {
+     "name": "fusion_10",
+     "median_us": 117.7125
+    },
+    {
+     "name": "gemm_fusion_dot_3",
+     "median_us": 56.08
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 4.256
+    }
+   ],
+   "busy_us": {
+    "median": 264.817,
+    "min": 260.481,
+    "max": 268.162,
+    "p10": 263.074,
+    "p90": 266.913,
+    "n": 30,
+    "rel_spread_p10_p90": 0.014496803452950523
+   },
+   "span_us": {
+    "median": 263.585,
+    "min": 259.265,
+    "max": 266.945,
+    "p10": 261.889,
+    "p90": 265.441,
+    "n": 30,
+    "rel_spread_p10_p90": 0.013475728892008135
+   },
+   "wall_us": {
+    "median": 267.74249970912933,
+    "min": 267.3477679491043,
+    "max": 272.63447642326355,
+    "p10": 267.3477679491043,
+    "p90": 267.91177690029144,
+    "n": 7,
+    "rel_spread_p10_p90": 0.002106535017040115
+   },
+   "input_copies": 43,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 8589934592.0,
+   "min_bytes": 20971520,
+   "mode": "gqa.sdpa_xla",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B1_Sq2048_Skv2048_Hq32_Hkv8_D128",
+   "shape_tuple": "1,2048,2048",
+   "compile_s": 1.9130343552678823,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "fusion.10",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "2",
+        "4",
+        "1",
+        "2048"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "128"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25928",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 4,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot_2",
+     "median_us": 344.0335
+    },
+    {
+     "name": "fusion_10",
+     "median_us": 515.1065
+    },
+    {
+     "name": "gemm_fusion_dot_3",
+     "median_us": 205.025
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 7.504
+    }
+   ],
+   "busy_us": {
+    "median": 1071.365,
+    "min": 1067.749,
+    "max": 1086.821,
+    "p10": 1068.165,
+    "p90": 1075.526,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0068706743266768126
+   },
+   "span_us": {
+    "median": 1070.277,
+    "min": 1066.341,
+    "max": 1085.221,
+    "p10": 1067.109,
+    "p90": 1074.309,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0067272304272632645
+   },
+   "wall_us": {
+    "median": 1077.2667080163956,
+    "min": 1073.1460899114609,
+    "max": 1079.5654729008675,
+    "p10": 1073.1460899114609,
+    "p90": 1078.253760933876,
+    "n": 7,
+    "rel_spread_p10_p90": 0.004741324487619295
+   },
+   "input_copies": 22,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25930",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 34359738368.0,
+   "min_bytes": 41943040,
+   "mode": "gqa.sdpa_xla",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B1_Sq4096_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "1,4096,4096",
+   "compile_s": 2.904660701751709,
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_dot.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "dot",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "fusion.10",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "4",
+        "1",
+        "4096"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "128"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 7.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "30026",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 4,
+   "kernels": [
+    {
+     "name": "gemm_fusion_dot_2",
+     "median_us": 1344.7269999999999
+    },
+    {
+     "name": "fusion_10",
+     "median_us": 2051.931
+    },
+    {
+     "name": "gemm_fusion_dot_3",
+     "median_us": 736.724
+    },
+    {
+     "name": "input_transpose_fusion",
+     "median_us": 19.552
+    }
+   ],
+   "busy_us": {
+    "median": 4153.718,
+    "min": 4132.758,
+    "max": 4170.933,
+    "p10": 4140.982,
+    "p90": 4162.423,
+    "n": 30,
+    "rel_spread_p10_p90": 0.005161881475824744
+   },
+   "span_us": {
+    "median": 4152.454,
+    "min": 4131.414,
+    "max": 4169.717,
+    "p10": 4139.541,
+    "p90": 4161.206,
+    "n": 30,
+    "rel_spread_p10_p90": 0.005217396749006724
+   },
+   "wall_us": {
+    "median": 4137.687236070633,
+    "min": 4136.235974729061,
+    "max": 4166.621007025242,
+    "p10": 4136.235974729061,
+    "p90": 4140.139780938625,
+    "n": 7,
+    "rel_spread_p10_p90": 0.000943475421615354
+   },
+   "input_copies": 11,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "100",
+    "memory_used_mib": "30026",
+    "sm_clock_mhz": "2715",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 137438953472.0,
+   "min_bytes": 83886080,
+   "mode": "gqa.sdpa_xla",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B1_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "1,1,4096",
+   "compile_s": 0.2742580007761717,
+   "kernel_ops": [
+    {
+     "name": "dot_product_attention_fwd.4",
+     "opcode": "custom-call",
+     "custom_call_target": "__cudnn$fmhaSoftmax"
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.6,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22220",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 2,
+   "kernels": [
+    {
+     "name": "cudnn_generated_fort_native_sdpa_sm80_flash_fprop_wmma_f16_knob_2_16x128x128_1x4x1_cga1x1x1_kernel0_0",
+     "median_us": 13.744
+    },
+    {
+     "name": "void cudnn::fusion::lean_reduction_kernel<false, false, false>(void*, float*, float*, float*, float*, float const*, float*, float*, float*, float*, float*, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, bool, void const*, bool, long, void const*, bool, bool, bool)",
+     "median_us": 2.848
+    }
+   ],
+   "busy_us": {
+    "median": 16.608,
+    "min": 16.0,
+    "max": 17.504,
+    "p10": 16.16,
+    "p90": 17.409,
+    "n": 30,
+    "rel_spread_p10_p90": 0.07520472061657026
+   },
+   "span_us": {
+    "median": 17.92,
+    "min": 16.64,
+    "max": 19.201,
+    "p10": 16.896,
+    "p90": 18.976,
+    "n": 30,
+    "rel_spread_p10_p90": 0.11607142857142846
+   },
+   "wall_us": {
+    "median": 44.18719559907913,
+    "min": 41.97992384433746,
+    "max": 48.63198846578598,
+    "p10": 41.97992384433746,
+    "p90": 47.2911074757576,
+    "n": 7,
+    "rel_spread_p10_p90": 0.12019734584674166
+   },
+   "input_copies": 32,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22220",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 67108864.0,
+   "min_bytes": 16793600,
+   "mode": "gqa.sdpa_cudnn",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B8_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "8,1,4096",
+   "compile_s": 0.0324359480291605,
+   "kernel_ops": [
+    {
+     "name": "dot_product_attention_fwd.4",
+     "opcode": "custom-call",
+     "custom_call_target": "__cudnn$fmhaSoftmax"
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.6,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22734",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 2,
+   "kernels": [
+    {
+     "name": "cudnn_generated_fort_native_sdpa_sm80_flash_fprop_wmma_f16_knob_2_16x128x128_1x4x1_cga1x1x1_kernel0_0",
+     "median_us": 82.208
+    },
+    {
+     "name": "void cudnn::fusion::lean_reduction_kernel<false, false, false>(void*, float*, float*, float*, float*, float const*, float*, float*, float*, float*, float*, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, bool, void const*, bool, long, void const*, bool, bool, bool)",
+     "median_us": 1.984
+    }
+   ],
+   "busy_us": {
+    "median": 84.1925,
+    "min": 83.808,
+    "max": 84.608,
+    "p10": 83.872,
+    "p90": 84.512,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0076016272233275
+   },
+   "span_us": {
+    "median": 85.92,
+    "min": 85.056,
+    "max": 86.049,
+    "p10": 85.12,
+    "p90": 85.984,
+    "n": 30,
+    "rel_spread_p10_p90": 0.010055865921787595
+   },
+   "wall_us": {
+    "median": 97.71157056093216,
+    "min": 97.16123342514038,
+    "max": 98.0997085571289,
+    "p10": 97.16123342514038,
+    "p90": 98.0759784579277,
+    "n": 7,
+    "rel_spread_p10_p90": 0.009361685904095618
+   },
+   "input_copies": 4,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22734",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 536870912.0,
+   "min_bytes": 134348800,
+   "mode": "gqa.sdpa_cudnn",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B32_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "32,1,4096",
+   "compile_s": 0.247564060613513,
+   "kernel_ops": [
+    {
+     "name": "dot_product_attention_fwd.4",
+     "opcode": "custom-call",
+     "custom_call_target": "__cudnn$fmhaSoftmax"
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22734",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 1,
+   "kernels": [
+    {
+     "name": "cudnn_generated_fort_native_sdpa_sm80_flash_fprop_wmma_f16_knob_2_16x128x128_1x4x1_cga1x1x1_kernel0_0",
+     "median_us": 319.65
+    }
+   ],
+   "busy_us": {
+    "median": 319.65,
+    "min": 318.69,
+    "max": 321.25,
+    "p10": 318.754,
+    "p90": 320.386,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0051055842327545915
+   },
+   "span_us": {
+    "median": 319.65,
+    "min": 318.69,
+    "max": 321.25,
+    "p10": 318.754,
+    "p90": 320.386,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0051055842327545915
+   },
+   "wall_us": {
+    "median": 327.2344172000885,
+    "min": 326.19673758745193,
+    "max": 328.41160893440247,
+    "p10": 326.19673758745193,
+    "p90": 328.3695876598358,
+    "n": 7,
+    "rel_spread_p10_p90": 0.006640041383713269
+   },
+   "input_copies": 1,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "22736",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 2147483648.0,
+   "min_bytes": 537395200,
+   "mode": "gqa.sdpa_cudnn",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B64_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "64,1,4096",
+   "compile_s": 0.03577013313770294,
+   "kernel_ops": [
+    {
+     "name": "dot_product_attention_fwd.4",
+     "opcode": "custom-call",
+     "custom_call_target": "__cudnn$fmhaSoftmax"
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25808",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 1,
+   "kernels": [
+    {
+     "name": "cudnn_generated_fort_native_sdpa_sm80_flash_fprop_wmma_f16_knob_2_16x128x128_1x4x1_cga1x1x1_kernel0_0",
+     "median_us": 647.267
+    }
+   ],
+   "busy_us": {
+    "median": 647.267,
+    "min": 645.539,
+    "max": 648.835,
+    "p10": 645.891,
+    "p90": 648.259,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0036584593374914087
+   },
+   "span_us": {
+    "median": 647.267,
+    "min": 645.539,
+    "max": 648.835,
+    "p10": 645.891,
+    "p90": 648.259,
+    "n": 30,
+    "rel_spread_p10_p90": 0.0036584593374914087
+   },
+   "wall_us": {
+    "median": 655.0047546625137,
+    "min": 653.8327038288116,
+    "max": 656.8928062915802,
+    "p10": 653.8327038288116,
+    "p90": 655.565932393074,
+    "n": 7,
+    "rel_spread_p10_p90": 0.0026461312714522556
+   },
+   "input_copies": 1,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25808",
+    "sm_clock_mhz": "2460",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 4294967296.0,
+   "min_bytes": 1074790400,
+   "mode": "gqa.sdpa_cudnn",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B1_Sq512_Skv512_Hq32_Hkv8_D128",
+   "shape_tuple": "1,512,512",
+   "compile_s": 0.03040994144976139,
+   "kernel_ops": [
+    {
+     "name": "dot_product_attention_fwd.4",
+     "opcode": "custom-call",
+     "custom_call_target": "__cudnn$fmhaSoftmax"
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.6,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25808",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 1,
+   "kernels": [
+    {
+     "name": "cudnn_generated_fort_native_sdpa_sm80_flash_fprop_wmma_f16_knob_1_64x64x128_4x1x1_cga1x1x1_kernel0_0",
+     "median_us": 34.256
+    }
+   ],
+   "busy_us": {
+    "median": 34.256,
+    "min": 32.384,
+    "max": 35.009,
+    "p10": 32.416,
+    "p90": 34.848,
+    "n": 30,
+    "rel_spread_p10_p90": 0.07099486221391879
+   },
+   "span_us": {
+    "median": 34.256,
+    "min": 32.384,
+    "max": 35.009,
+    "p10": 32.416,
+    "p90": 34.848,
+    "n": 30,
+    "rel_spread_p10_p90": 0.07099486221391879
+   },
+   "wall_us": {
+    "median": 46.62167280912399,
+    "min": 45.80508917570114,
+    "max": 46.79922014474869,
+    "p10": 45.80508917570114,
+    "p90": 46.7512384057045,
+    "n": 7,
+    "rel_spread_p10_p90": 0.020294193086486438
+   },
+   "input_copies": 64,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25808",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 2147483648.0,
+   "min_bytes": 10485760,
+   "mode": "gqa.sdpa_cudnn",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B1_Sq1024_Skv1024_Hq32_Hkv8_D128",
+   "shape_tuple": "1,1024,1024",
+   "compile_s": 0.03194836899638176,
+   "kernel_ops": [
+    {
+     "name": "dot_product_attention_fwd.4",
+     "opcode": "custom-call",
+     "custom_call_target": "__cudnn$fmhaSoftmax"
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25808",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 1,
+   "kernels": [
+    {
+     "name": "cudnn_generated_fort_native_sdpa_sm80_flash_fprop_wmma_f16_knob_1_64x64x128_4x1x1_cga1x1x1_kernel0_0",
+     "median_us": 96.1125
+    }
+   ],
+   "busy_us": {
+    "median": 96.1125,
+    "min": 95.009,
+    "max": 102.497,
+    "p10": 95.424,
+    "p90": 97.024,
+    "n": 30,
+    "rel_spread_p10_p90": 0.016647158278059508
+   },
+   "span_us": {
+    "median": 96.1125,
+    "min": 95.009,
+    "max": 102.497,
+    "p10": 95.424,
+    "p90": 97.024,
+    "n": 30,
+    "rel_spread_p10_p90": 0.016647158278059508
+   },
+   "wall_us": {
+    "median": 104.98296469449997,
+    "min": 104.64254766702652,
+    "max": 105.66119104623795,
+    "p10": 104.64254766702652,
+    "p90": 105.3927093744278,
+    "n": 7,
+    "rel_spread_p10_p90": 0.007145556515614161
+   },
+   "input_copies": 43,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25808",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 8589934592.0,
+   "min_bytes": 20971520,
+   "mode": "gqa.sdpa_cudnn",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B1_Sq2048_Skv2048_Hq32_Hkv8_D128",
+   "shape_tuple": "1,2048,2048",
+   "compile_s": 0.022413859143853188,
+   "kernel_ops": [
+    {
+     "name": "dot_product_attention_fwd.4",
+     "opcode": "custom-call",
+     "custom_call_target": "__cudnn$fmhaSoftmax"
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25808",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 1,
+   "kernels": [
+    {
+     "name": "cudnn_generated_fort_native_sdpa_sm120_flash_fprop_f16_knob_1_64x64x128_4x1x1_cga1x1x1_kernel0_0",
+     "median_us": 264.1775
+    }
+   ],
+   "busy_us": {
+    "median": 264.1775,
+    "min": 261.442,
+    "max": 275.266,
+    "p10": 262.209,
+    "p90": 265.665,
+    "n": 30,
+    "rel_spread_p10_p90": 0.013082113351818445
+   },
+   "span_us": {
+    "median": 264.1775,
+    "min": 261.442,
+    "max": 275.266,
+    "p10": 262.209,
+    "p90": 265.665,
+    "n": 30,
+    "rel_spread_p10_p90": 0.013082113351818445
+   },
+   "wall_us": {
+    "median": 282.3932096362114,
+    "min": 279.9883857369423,
+    "max": 283.01410377025604,
+    "p10": 279.9883857369423,
+    "p90": 282.91285037994385,
+    "n": 7,
+    "rel_spread_p10_p90": 0.01035600199724686
+   },
+   "input_copies": 22,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25810",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 34359738368.0,
+   "min_bytes": 41943040,
+   "mode": "gqa.sdpa_cudnn",
+   "xla_flags_extra": ""
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B1_Sq4096_Skv4096_Hq32_Hkv8_D128",
+   "shape_tuple": "1,4096,4096",
+   "compile_s": 0.03557490557432175,
+   "kernel_ops": [
+    {
+     "name": "dot_product_attention_fwd.4",
+     "opcode": "custom-call",
+     "custom_call_target": "__cudnn$fmhaSoftmax"
+    }
+   ],
+   "idle_wait": {
+    "idle": true,
+    "waited_s": 2.7,
+    "last_util_pct": 0
+   },
+   "contention_before": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "0",
+    "memory_used_mib": "25810",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "kernels_per_call": 1,
+   "kernels": [
+    {
+     "name": "cudnn_generated_fort_native_sdpa_sm120_flash_fprop_f16_knob_1_64x64x128_4x1x1_cga1x1x1_kernel0_0",
+     "median_us": 835.3325
+    }
+   ],
+   "busy_us": {
+    "median": 835.3325,
+    "min": 827.94,
+    "max": 862.501,
+    "p10": 828.676,
+    "p90": 844.645,
+    "n": 30,
+    "rel_spread_p10_p90": 0.019116938464623295
+   },
+   "span_us": {
+    "median": 835.3325,
+    "min": 827.94,
+    "max": 862.501,
+    "p10": 828.676,
+    "p90": 844.645,
+    "n": 30,
+    "rel_spread_p10_p90": 0.019116938464623295
+   },
+   "wall_us": {
+    "median": 853.7702262401581,
+    "min": 803.8684725761414,
+    "max": 855.8306843042374,
+    "p10": 803.8684725761414,
+    "p90": 855.1768586039543,
+    "n": 7,
+    "rel_spread_p10_p90": 0.06009624656714178
+   },
+   "input_copies": 11,
+   "contention_after": {
+    "nvidia_smi_index": "0",
+    "utilization_gpu_pct": "73",
+    "memory_used_mib": "25810",
+    "sm_clock_mhz": "2452",
+    "other_compute_processes": [
+     "1249897, 9210",
+     "1254868, 11692"
+    ]
+   },
+   "flops": 137438953472.0,
+   "min_bytes": 83886080,
+   "mode": "gqa.sdpa_cudnn",
+   "xla_flags_extra": ""
+  }
+ ]
+}

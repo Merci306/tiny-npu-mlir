@@ -1,0 +1,1426 @@
+{
+ "meta": {
+  "device": {
+   "platform": "gpu",
+   "device_kind": "NVIDIA GeForce RTX 5090",
+   "jax": "0.12.1",
+   "python": "3.13.13",
+   "compute_capability": "12.0",
+   "jaxlib": "0.12.1"
+  },
+  "label": "triton_gemm_off",
+  "xla_flags_extra": "--xla_gpu_enable_triton_gemm=false",
+  "command": "python scripts/fusion_report.py --label triton_gemm_off --xla-flags=--xla_gpu_enable_triton_gemm=false --out results/cuda_sm120/fusion_triton_gemm_off.json",
+  "date_utc": "2026-12-17T02:40:09Z"
+ },
+ "rows": [
+  {
+   "case": "bf16_dot",
+   "variant": "dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "bf16_dot",
+   "variant": "dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "bf16_dot",
+   "variant": "dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_multiply_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e4m3x2": 5
+   }
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_multiply_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e4m3x2": 8
+   }
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_multiply_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e4m3x2": 4
+   }
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "dequant_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e4m3x2": 5
+   }
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "dequant_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e4m3x2": 8
+   }
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "dequant_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e4m3x2": 4
+   }
+  },
+  {
+   "case": "mxe5m2_dot",
+   "variant": "scaled_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_multiply_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e5m2x2": 5
+   }
+  },
+  {
+   "case": "mxe5m2_dot",
+   "variant": "scaled_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_multiply_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e5m2x2": 8
+   }
+  },
+  {
+   "case": "mxe5m2_dot",
+   "variant": "scaled_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_multiply_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e5m2x2": 4
+   }
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "scaled_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_multiply_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e2m1x2": 5
+   }
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "scaled_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_multiply_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e2m1x2": 8
+   }
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "scaled_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_multiply_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e2m1x2": 4
+   }
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "dequant_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e2m1x2": 5
+   }
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "dequant_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e2m1x2": 8
+   }
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "dequant_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e2m1x2": 4
+   }
+  },
+  {
+   "case": "rmsnorm_mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "convert",
+      "multiply",
+      "reduce"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "abs",
+      "add",
+      "broadcast",
+      "convert",
+      "multiply",
+      "reduce",
+      "rsqrt"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "add",
+      "and",
+      "broadcast",
+      "clamp",
+      "compare",
+      "convert",
+      "multiply",
+      "negate",
+      "or",
+      "rsqrt",
+      "select",
+      "shift-left",
+      "shift-right-logical"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kInput[convert,multiply,reduce]",
+    "kInput[abs,add,broadcast,convert,multiply,reduce,rsqrt]",
+    "kLoop[add,and,broadcast,clamp,compare,convert,multiply,negate,or,rsqrt,select,shift-left,shift-right-logical]",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.satfinite.e4m3x2.f32": 1,
+    "cvt.rn.f16x2.e4m3x2": 5
+   }
+  },
+  {
+   "case": "rmsnorm_mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "fusion.13",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "128"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "abs",
+      "add",
+      "broadcast",
+      "convert",
+      "multiply",
+      "reduce",
+      "rsqrt"
+     ]
+    },
+    {
+     "name": "loop_convert_shift_left_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "add",
+      "and",
+      "broadcast",
+      "clamp",
+      "compare",
+      "convert",
+      "negate",
+      "or",
+      "select",
+      "shift-left",
+      "shift-right-logical"
+     ]
+    },
+    {
+     "name": "fusion.14",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "128",
+        "32"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "add",
+      "broadcast",
+      "clamp",
+      "convert",
+      "multiply",
+      "reduce",
+      "rsqrt"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "__triton[abs,add,broadcast,convert,multiply,reduce,rsqrt] tile=1x128 warps=4 stages=1",
+    "kLoop[add,and,broadcast,clamp,compare,convert,negate,or,select,shift-left,shift-right-logical]",
+    "__triton[add,broadcast,clamp,convert,multiply,reduce,rsqrt] tile=1x128x32 warps=4 stages=1",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e4m3x2": 20,
+    "cvt.rn.satfinite.e4m3x2.f32": 16
+   }
+  },
+  {
+   "case": "rmsnorm_mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "fusion.12",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "4",
+        "128"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "abs",
+      "add",
+      "broadcast",
+      "convert",
+      "multiply",
+      "reduce",
+      "rsqrt"
+     ]
+    },
+    {
+     "name": "loop_convert_shift_left_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "add",
+      "and",
+      "broadcast",
+      "clamp",
+      "compare",
+      "convert",
+      "negate",
+      "or",
+      "select",
+      "shift-left",
+      "shift-right-logical"
+     ]
+    },
+    {
+     "name": "fusion.14",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "4",
+        "128",
+        "32"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "add",
+      "broadcast",
+      "clamp",
+      "convert",
+      "multiply",
+      "reduce",
+      "rsqrt"
+     ]
+    },
+    {
+     "name": "loop_multiply_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "__triton[abs,add,broadcast,convert,multiply,reduce,rsqrt] tile=4x128 warps=8 stages=1",
+    "kLoop[add,and,broadcast,clamp,compare,convert,negate,or,select,shift-left,shift-right-logical]",
+    "__triton[add,broadcast,clamp,convert,multiply,reduce,rsqrt] tile=4x128x32 warps=8 stages=1",
+    "kLoop[broadcast,convert,multiply]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {
+    "cvt.rn.f16x2.e4m3x2": 36,
+    "cvt.rn.satfinite.e4m3x2.f32": 32
+   }
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B8_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "kernel_ops": [
+    {
+     "name": "wrapped_transpose.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "reduce"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "4"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "subtract"
+     ]
+    },
+    {
+     "name": "wrapped_transpose",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "4",
+        "32"
+       ]
+      ],
+      "num_warps": "1",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "convert",
+      "transpose"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[transpose]",
+    "custom-call[__cublas$lt$matmul]",
+    "__triton[reduce] tile=1x1x4 warps=8 stages=1",
+    "__triton[broadcast,exponential,reduce,subtract] tile=1x1x4 warps=8 stages=1",
+    "kLoop[broadcast,convert,divide,exponential,subtract]",
+    "kLoop[transpose]",
+    "custom-call[__cublas$lt$matmul]",
+    "__triton[convert,transpose] tile=1x1x1x4x32 warps=1 stages=1"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq2048_Skv2048_Hq32_Hkv8_D128",
+   "kernel_ops": [
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_reduce_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "iota",
+      "reduce",
+      "select"
+     ]
+    },
+    {
+     "name": "input_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract"
+     ]
+    },
+    {
+     "name": "input_transpose_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "convert",
+      "transpose"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[transpose]",
+    "custom-call[__cublas$lt$matmul]",
+    "kInput[broadcast,compare,iota,reduce,select]",
+    "kInput[broadcast,compare,exponential,iota,reduce,select,subtract]",
+    "kInput[broadcast,compare,convert,divide,exponential,iota,select,subtract,transpose]",
+    "custom-call[__cublas$lt$matmul]",
+    "kInput[convert,transpose]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B8_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "kernel_ops": [
+    {
+     "name": "wrapped_transpose.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "fusion.6",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "1",
+        "4096"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "wrapped_transpose",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "1",
+        "1",
+        "4",
+        "32"
+       ]
+      ],
+      "num_warps": "1",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[transpose]",
+    "custom-call[__cublas$lt$matmul]",
+    "__triton[broadcast,convert,divide,exponential,reduce,subtract] tile=1x1x1x1x4096 warps=4 stages=1",
+    "kLoop[transpose]",
+    "custom-call[__cublas$lt$matmul]",
+    "__triton[transpose] tile=1x1x1x4x32 warps=1 stages=1"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B1_Sq2048_Skv2048_Hq32_Hkv8_D128",
+   "kernel_ops": [
+    {
+     "name": "loop_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.2",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "fusion.9",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "2",
+        "4",
+        "1",
+        "2048"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "compare",
+      "convert",
+      "divide",
+      "exponential",
+      "iota",
+      "reduce",
+      "select",
+      "subtract",
+      "transpose"
+     ]
+    },
+    {
+     "name": "custom-call.3",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    },
+    {
+     "name": "input_transpose_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kInput",
+     "contains": [
+      "transpose"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[transpose]",
+    "custom-call[__cublas$lt$matmul]",
+    "__triton[broadcast,compare,convert,divide,exponential,iota,reduce,select,subtract,transpose] tile=1x2x4x1x2048 warps=8 stages=1",
+    "custom-call[__cublas$lt$matmul]",
+    "kInput[transpose]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_120a",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B8_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "kernel_ops": [
+    {
+     "name": "dot_product_attention_fwd.4",
+     "opcode": "custom-call",
+     "custom_call_target": "__cudnn$fmhaSoftmax"
+    }
+   ],
+   "kernels": [
+    "custom-call[__cudnn$fmhaSoftmax]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B1_Sq2048_Skv2048_Hq32_Hkv8_D128",
+   "kernel_ops": [
+    {
+     "name": "dot_product_attention_fwd.4",
+     "opcode": "custom-call",
+     "custom_call_target": "__cudnn$fmhaSoftmax"
+    }
+   ],
+   "kernels": [
+    "custom-call[__cudnn$fmhaSoftmax]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  }
+ ]
+}

@@ -1,0 +1,1485 @@
+{
+ "meta": {
+  "device": {
+   "platform": "cpu",
+   "device_kind": "cpu",
+   "jax": "0.12.1",
+   "python": "3.12.13",
+   "jaxlib": "0.12.1"
+  },
+  "label": "default",
+  "xla_flags_extra": "",
+  "command": "python scripts/fusion_report.py --out results/cpu/fusion_default.json",
+  "date_utc": "2026-12-17T02:10:31Z"
+ },
+ "rows": [
+  {
+   "case": "bf16_dot",
+   "variant": "dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "bitcast_bitcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": []
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "bitcast_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": []
+    }
+   ],
+   "kernels": [
+    "kLoop[]",
+    "kCustom[dot]",
+    "kLoop[]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "bf16_dot",
+   "variant": "dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "bf16_dot",
+   "variant": "dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "bitcast_bitcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "bitcast_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": []
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]",
+    "kLoop[]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "dequant_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "bitcast_bitcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "bitcast_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": []
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]",
+    "kLoop[]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "dequant_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "dequant_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe5m2_dot",
+   "variant": "scaled_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "bitcast_bitcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "bitcast_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": []
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]",
+    "kLoop[]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe5m2_dot",
+   "variant": "scaled_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe5m2_dot",
+   "variant": "scaled_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "scaled_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "bitcast_bitcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "bitcast_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": []
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]",
+    "kLoop[]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "scaled_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "scaled_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "dequant_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "bitcast_bitcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "bitcast_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": []
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]",
+    "kLoop[]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "dequant_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "dequant_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "rmsnorm_mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "wrapped_convert",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "multiply",
+      "reduce"
+     ]
+    },
+    {
+     "name": "add_rsqrt_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "add",
+      "multiply",
+      "rsqrt"
+     ]
+    },
+    {
+     "name": "multiply_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "abs",
+      "reduce"
+     ]
+    },
+    {
+     "name": "bitcast_bitcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "add",
+      "and",
+      "bitcast-convert",
+      "broadcast",
+      "clamp",
+      "compare",
+      "convert",
+      "multiply",
+      "negate",
+      "or",
+      "select",
+      "shift-left",
+      "shift-right-logical"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "bitcast_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": []
+    }
+   ],
+   "kernels": [
+    "kLoop[convert]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[multiply,reduce]",
+    "kLoop[add,multiply,rsqrt]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[abs,reduce]",
+    "kLoop[add,and,bitcast-convert,broadcast,clamp,compare,convert,multiply,negate,or,select,shift-left,shift-right-logical]",
+    "kCustom[dot]",
+    "kLoop[]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "rmsnorm_mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "wrapped_convert",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "multiply",
+      "reduce"
+     ]
+    },
+    {
+     "name": "add_rsqrt_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "add",
+      "broadcast",
+      "multiply",
+      "rsqrt"
+     ]
+    },
+    {
+     "name": "multiply_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "abs",
+      "reduce"
+     ]
+    },
+    {
+     "name": "convert_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "add",
+      "and",
+      "bitcast-convert",
+      "broadcast",
+      "clamp",
+      "compare",
+      "convert",
+      "copy",
+      "multiply",
+      "negate",
+      "or",
+      "select",
+      "shift-left",
+      "shift-right-logical"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[convert]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[multiply,reduce]",
+    "kLoop[add,broadcast,multiply,rsqrt]",
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[abs,reduce]",
+    "kLoop[add,and,bitcast-convert,broadcast,clamp,compare,convert,copy,multiply,negate,or,select,shift-left,shift-right-logical]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "rmsnorm_mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "multiply_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "ynn_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "add",
+      "broadcast",
+      "convert",
+      "multiply",
+      "reduce",
+      "rsqrt"
+     ]
+    },
+    {
+     "name": "ynn_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "abs",
+      "reduce"
+     ]
+    },
+    {
+     "name": "convert_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "add",
+      "and",
+      "bitcast-convert",
+      "broadcast",
+      "clamp",
+      "compare",
+      "convert",
+      "copy",
+      "multiply",
+      "negate",
+      "or",
+      "select",
+      "shift-left",
+      "shift-right-logical"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kCustom[add,broadcast,convert,multiply,reduce,rsqrt]",
+    "kCustom[abs,reduce]",
+    "kLoop[add,and,bitcast-convert,broadcast,clamp,compare,convert,copy,multiply,negate,or,select,shift-left,shift-right-logical]",
+    "kCustom[dot]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B8_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "kernel_ops": [
+    {
+     "name": "copy_bitcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "transpose_copy_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "transpose_copy_fusion.3",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "transpose_copy_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "copy",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "reduce",
+      "reduce-window",
+      "subtract"
+     ]
+    },
+    {
+     "name": "copy_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "bitcast_copy_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "copy",
+      "transpose"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[copy,transpose]",
+    "kLoop[copy,transpose]",
+    "kLoop[copy,transpose]",
+    "kCustom[dot]",
+    "kLoop[broadcast,copy,multiply,transpose]",
+    "kCustom[broadcast,convert,divide,exponential,reduce,reduce-window,subtract]",
+    "kLoop[copy,transpose]",
+    "kCustom[dot]",
+    "kLoop[convert,copy,transpose]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "gqa",
+   "variant": "einsum",
+   "shape": "B1_Sq2048_Skv2048_Hq32_Hkv8_D128",
+   "kernel_ops": [
+    {
+     "name": "copy_bitcast_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "copy_bitcast_fusion.3",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "copy_bitcast_fusion.4",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "broadcast_select_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "compare",
+      "copy",
+      "iota",
+      "multiply",
+      "select",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "copy_bitcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "copy_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "copy",
+      "transpose"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[copy,transpose]",
+    "kLoop[copy,transpose]",
+    "kLoop[copy,transpose]",
+    "kCustom[dot]",
+    "kLoop[broadcast,compare,copy,iota,multiply,select,transpose]",
+    "kCustom[broadcast,convert,divide,exponential,reduce,subtract]",
+    "kLoop[copy,transpose]",
+    "kCustom[dot]",
+    "kLoop[convert,copy,transpose]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B8_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "kernel_ops": [
+    {
+     "name": "transpose_copy_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "transpose_copy_fusion.3",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "multiply_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "multiply"
+     ]
+    },
+    {
+     "name": "transpose_copy_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "copy",
+      "multiply",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "copy",
+      "reduce"
+     ]
+    },
+    {
+     "name": "transpose_copy_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "reduce",
+      "reduce-window",
+      "subtract"
+     ]
+    },
+    {
+     "name": "copy_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "bitcast_copy_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[copy,transpose]",
+    "kLoop[copy,transpose]",
+    "kCustom[dot]",
+    "kLoop[broadcast,multiply]",
+    "kLoop[broadcast,copy,multiply,transpose]",
+    "kCustom[copy,reduce]",
+    "kLoop[copy,transpose]",
+    "kCustom[broadcast,convert,divide,exponential,reduce,reduce-window,subtract]",
+    "kLoop[copy,transpose]",
+    "kCustom[dot]",
+    "kLoop[copy,transpose]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_xla",
+   "shape": "B1_Sq2048_Skv2048_Hq32_Hkv8_D128",
+   "kernel_ops": [
+    {
+     "name": "copy_bitcast_fusion.3",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "copy_bitcast_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "copy_bitcast_fusion.4",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "transpose_copy_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "compare",
+      "copy",
+      "iota",
+      "multiply",
+      "select",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "broadcast",
+      "convert",
+      "divide",
+      "exponential",
+      "reduce",
+      "subtract"
+     ]
+    },
+    {
+     "name": "copy_bitcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    },
+    {
+     "name": "ynn_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "copy_bitcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "copy",
+      "transpose"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[copy,transpose]",
+    "kLoop[copy,transpose]",
+    "kLoop[copy,transpose]",
+    "kCustom[dot]",
+    "kLoop[broadcast,compare,copy,iota,multiply,select,transpose]",
+    "kCustom[broadcast,convert,divide,exponential,reduce,subtract]",
+    "kLoop[copy,transpose]",
+    "kCustom[dot]",
+    "kLoop[copy,transpose]"
+   ],
+   "scaled_dot_in_optimized_hlo": false
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B8_Sq1_Skv4096_Hq32_Hkv8_D128",
+   "error": "NotImplementedError: MLIR translation rule for primitive 'dot_product_attention_fwd' not found for platform cpu"
+  },
+  {
+   "case": "gqa",
+   "variant": "sdpa_cudnn",
+   "shape": "B1_Sq2048_Skv2048_Hq32_Hkv8_D128",
+   "error": "NotImplementedError: MLIR translation rule for primitive 'dot_product_attention_fwd' not found for platform cpu"
+  }
+ ]
+}

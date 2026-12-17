@@ -1,0 +1,2 @@
+b82e5e803c9abb95596d85af6972cbb35ffdcfd0 [XLA:GPU] DotStrengthReduction: multiply in the accumulator type
+b82e5e8 = tree of 13aab36 (sfusion/dot-strength-reduction-accumulator-type); 13aab36 only rewords the commit message

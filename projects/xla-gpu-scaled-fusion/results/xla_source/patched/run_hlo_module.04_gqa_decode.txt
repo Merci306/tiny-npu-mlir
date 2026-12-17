@@ -1,0 +1,10 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+
+ ** Running <repo>/hlo_cases/04_gqa_decode.hlo** 
+Running HLO module with runner HloRunner...
+... compiled and ran in 1.03243s.
+Running HLO module with runner HloRunner...
+... compiled and ran in 0.635662s.
+
+** Results on CUDA and interpreter are close enough. **
+0/1 runs failed.

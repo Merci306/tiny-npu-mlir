@@ -1,0 +1,57 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+
+ ** Running <repo>/hlo_cases/01_baseline_dot_bf16.hlo** 
+Running HLO module with runner HloRunner...
+... compiled and ran in 1.45681s.
+Running HLO module with runner HloRunner...
+... compiled and ran in 3.74841s.
+E0000 00:00:1797476234.034619 1764863 run_hlo_module.cc:135] wrote Literal to expected binary: /tmp/tmp_file_tensorflow_1_4GqoZG.expected.pb text: /tmp/tmp_file_tensorflow_2_l2Cayl.expected.txt
+E0000 00:00:1797476234.058417 1764863 run_hlo_module.cc:135] wrote Literal to actual binary: /tmp/tmp_file_tensorflow_3_Wqwvez.actual.pb text: /tmp/tmp_file_tensorflow_4_feSUlK.actual.txt
+E0000 00:00:1797476234.066889 1764863 run_hlo_module.cc:135] wrote Literal to mismatches binary: /tmp/tmp_file_tensorflow_5_IUaD7F.mismatches.pb text: /tmp/tmp_file_tensorflow_6_HEUlq9.mismatches.txt
+INVALID_ARGUMENT: 
+Mismatch count 35 (0.0134%) in shape bf16[64,4096] (262144 elements), abs bound 0.001, rel bound 0.001
+Top relative error mismatches:
+  actual        9.375, expected        9.312, index {57,1254}, rel error  0.00671, abs error   0.0625
+  actual          9.5, expected        9.562, index {5,1997}, rel error  0.00654, abs error   0.0625
+  actual        9.812, expected        9.875, index {51,923}, rel error  0.00633, abs error   0.0625
+  actual        9.812, expected        9.875, index {8,1524}, rel error  0.00633, abs error   0.0625
+  actual        9.875, expected        9.938, index {16,3259}, rel error  0.00629, abs error   0.0625
+Absolute magnitude breakdown of actual values:
+  0      <= x < 0.0001 :       0 (  0.0000%)
+  0.0001 <= x < 0.001  :       0 (  0.0000%)
+  0.001  <= x < 0.01   :       0 (  0.0000%)
+  0.01   <= x < 0.1    :       0 (  0.0000%)
+  0.1    <= x < 1      :       0 (  0.0000%)
+  1      <= x < inf    :  262144 (100.0000%), mismatches 35
+Elements exceeding abs error bound 0.001: 35 (0.0134%)
+Relative error breakdown of elements exceeding abs error bound:
+  <  0.0001 :       0 (0.0000%)
+  >= 0.0001 :      35 (100.0000%)
+  >= 0.001  :      35 (100.0000%)
+  >= 0.01   :       0 (0.0000%)
+  >= 0.1    :       0 (0.0000%)
+  >= 1      :       0 (0.0000%)
+Elements exceeding rel error bound 0.001: 35 (0.0134%)
+Absolute error breakdown of elements exceeding rel error bound:
+  <  0.0001 :       0 (0.0000%)
+  >= 0.0001 :      35 (100.0000%)
+  >= 0.001  :      35 (100.0000%)
+  >= 0.01   :      35 (100.0000%)
+  >= 0.1    :       0 (0.0000%)
+  >= 1      :       0 (0.0000%)
+
+Current ErrorSpec: ErrorSpec{0.001, 0.001}
+Suggested ErrorSpec adjustments to make this test pass:
+  Option 1: ErrorSpec{0.002, 0.007}
+  Option 2: ErrorSpec{0.07, 0.002}
+
+
+Expected literal:
+[TRUNCATED, Literal with more than 1000 values]
+
+Actual literal:
+[TRUNCATED, Literal with more than 1000 values]
+=== Source Location Trace: ===
+./xla/util.h:303
+
+1/1 runs failed.

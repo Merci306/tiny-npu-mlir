@@ -1,0 +1,1 @@
+88251cfa2450f6b6727d0640b5cbf1fc39a2d9a9 PR #55203: [XLA:GPU] Replace C11 _Alignof with standard C++ alignof in buffer_debug_log_structs.h
