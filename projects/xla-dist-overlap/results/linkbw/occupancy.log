@@ -1,0 +1,60 @@
+# 2026-12-16T08:27:32Z compute apps on GPUs:
+0, 0 %, 15 MiB
+1, 0 %, 15 MiB
+2, 0 %, 15 MiB
+3, 0 %, 36 MiB
+# 2026-12-16T08:27:34Z compute apps on GPUs:
+0, 8 %, 15 MiB
+1, 0 %, 15 MiB
+2, 0 %, 15 MiB
+3, 0 %, 36 MiB
+== CUDA_VISIBLE_DEVICES=0,1
+# 2026-12-16T08:27:57Z compute apps on GPUs:
+0, 10 %, 15 MiB
+1, 7 %, 15 MiB
+2, 0 %, 15 MiB
+3, 0 %, 36 MiB
+# 2026-12-16T08:27:57Z compute apps on GPUs:
+0, 0 %, 15 MiB
+1, 0 %, 15 MiB
+2, 0 %, 15 MiB
+3, 0 %, 36 MiB
+== CUDA_VISIBLE_DEVICES=0,2
+# 2026-12-16T08:28:13Z compute apps on GPUs:
+0, 0 %, 15 MiB
+1, 0 %, 15 MiB
+2, 0 %, 15 MiB
+3, 0 %, 36 MiB
+# 2026-12-16T08:28:13Z compute apps on GPUs:
+0, 0 %, 15 MiB
+1, 0 %, 15 MiB
+2, 0 %, 15 MiB
+3, 0 %, 36 MiB
+== CUDA_VISIBLE_DEVICES=0,1,2,3
+# 2026-12-16T08:28:40Z compute apps on GPUs:
+0, 10 %, 15 MiB
+1, 10 %, 15 MiB
+2, 10 %, 15 MiB
+3, 10 %, 36 MiB
+# 2026-12-16T09:41:12Z compute apps on GPUs:
+0, 0 %, 15 MiB
+1, 0 %, 15 MiB
+2, 0 %, 15 MiB
+3, 0 %, 36 MiB
+== mesh 2x2 axis dp
+# 2026-12-16T09:41:36Z compute apps on GPUs:
+0, 10 %, 15 MiB
+1, 10 %, 15 MiB
+2, 11 %, 15 MiB
+3, 10 %, 36 MiB
+# 2026-12-16T09:41:36Z compute apps on GPUs:
+0, 0 %, 15 MiB
+1, 0 %, 15 MiB
+2, 0 %, 15 MiB
+3, 0 %, 36 MiB
+== mesh 2x2 axis tp
+# 2026-12-16T09:42:00Z compute apps on GPUs:
+0, 10 %, 15 MiB
+1, 10 %, 15 MiB
+2, 9 %, 15 MiB
+3, 0 %, 36 MiB

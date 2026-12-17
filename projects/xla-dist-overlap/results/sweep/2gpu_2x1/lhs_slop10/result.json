@@ -1,0 +1,69 @@
+{
+ "name": "lhs_slop10",
+ "note": "LHS, memory limit = 10% of (0.8*HBM - I/O)",
+ "gpus": "0,1",
+ "mesh": "2x1",
+ "preset": "gpu",
+ "mode": "train",
+ "flags": [
+  "--xla_gpu_enable_latency_hiding_scheduler=true",
+  "--xla_gpu_memory_limit_slop_factor=10"
+ ],
+ "command": "python experiments/run_config.py --name lhs_slop10 --gpus 0,1 --mesh 2x1 --preset gpu --flags=--xla_gpu_enable_latency_hiding_scheduler=true --xla_gpu_memory_limit_slop_factor=10 --out-root results/sweep/2gpu_2x1 --steps 20 --profile-steps 3 --device rtx3090 --link rtx3090_gpus01 --note=LHS, memory limit = 10% of (0.8*HBM - I/O)",
+ "other_gpu_processes_before": [],
+ "other_gpu_processes_after": [],
+ "step_ms": {
+  "median": 191.1213155835867,
+  "p10": 187.935926951468,
+  "p90": 197.9100937023759,
+  "min": 186.8348428979516,
+  "max": 203.72871030122042,
+  "n": 20,
+  "spread_pct": 8.839342357854532
+ },
+ "tokens_per_s": 85725.65519430237,
+ "peak_bytes_in_use": 3872564992,
+ "compiled_temp_bytes": 3486647320,
+ "static": {
+  "comm_us": 61784.099175586765,
+  "exposed_us": 60860.69608889107,
+  "overlap": 0.014945642956959548,
+  "upper_bound": 1.0,
+  "compute_us": 123591.55967339681,
+  "makespan_us": 184452.25576228794,
+  "collectives": 13,
+  "async_collectives": 4,
+  "payload_bytes": 419479556
+ },
+ "static_xla_tshirt": {
+  "exposed_us": 46992.0,
+  "overlap": 0.27704615384615383
+ },
+ "xla_lhs": {
+  "all_reduce_wasted_cycles": 12991.0,
+  "all_to_all_wasted_cycles": 34993.0,
+  "total_wasted_cycles": 47984.0,
+  "total_cycles": 156108.0,
+  "memory_pressure_peak": 5003968556.0,
+  "cycles_per_microsecond": 1.0,
+  "total_us": 156108.0,
+  "wasted_us": 47984.0,
+  "n_computations": 1
+ },
+ "measured": {
+  "comm_busy_us": 66381.21866666664,
+  "compute_busy_us": 129027.56183333338,
+  "exposed_comm_us": 64436.406833333254,
+  "window_us": 195293.0516666667,
+  "overlap_ratio": 0.029297621712841115
+ },
+ "compute_kernel_check": {
+  "matched_ops": 112,
+  "predicted_us": 55825.60453142108,
+  "measured_us": 89221.31366666667,
+  "ratio_total": 0.6256980786002222,
+  "ratio_median": 0.9440397949031638,
+  "ratio_p10": 0.3454544232179445,
+  "ratio_p90": 1.6760695468863251
+ }
+}

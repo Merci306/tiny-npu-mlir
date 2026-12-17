@@ -1,0 +1,78 @@
+{
+ "name": "lhs_pgle_model_slop5",
+ "note": "LHS + calibrated PGLE, slop 5",
+ "gpus": "0,1",
+ "mesh": "2x1",
+ "preset": "gpu",
+ "mode": "train",
+ "flags": [
+  "--xla_gpu_enable_latency_hiding_scheduler=true",
+  "--xla_gpu_pgle_profile_file_or_directory_path=<path>",
+  "--xla_gpu_memory_limit_slop_factor=5"
+ ],
+ "command": "python experiments/run_config.py --name lhs_pgle_model_slop5 --gpus 0,1 --mesh 2x1 --preset gpu --flags=--xla_gpu_enable_latency_hiding_scheduler=true --xla_gpu_pgle_profile_file_or_directory_path=<path> --xla_gpu_memory_limit_slop_factor=5 --out-root results/sweep/2gpu_2x1 --steps 20 --profile-steps 3 --device rtx3090 --link rtx3090_gpus01 --note=LHS + calibrated PGLE, slop 5",
+ "other_gpu_processes_before": [],
+ "other_gpu_processes_after": [],
+ "processes_on_other_gpus_before": [
+  "gpu2 pid=2049912 mem=534 MiB",
+  "gpu3 pid=2049495 mem=2308 MiB"
+ ],
+ "processes_on_other_gpus_after": [
+  "gpu2 pid=2049912 mem=540 MiB",
+  "gpu3 pid=2049495 mem=2308 MiB"
+ ],
+ "step_ms": {
+  "median": 193.34683753550053,
+  "p10": 186.51533778756857,
+  "p90": 199.69532918184996,
+  "min": 182.9627612605691,
+  "max": 201.25022064894438,
+  "n": 20,
+  "spread_pct": 9.458370057393626
+ },
+ "tokens_per_s": 84738.90863092976,
+ "peak_bytes_in_use": 4291995136,
+ "compiled_temp_bytes": 3906077464,
+ "static": {
+  "comm_us": 61784.099175586765,
+  "exposed_us": 61596.66596942065,
+  "overlap": 0.0030336803266071133,
+  "upper_bound": 1.0,
+  "compute_us": 119290.66837266112,
+  "makespan_us": 180887.3343420818,
+  "collectives": 13,
+  "async_collectives": 2,
+  "payload_bytes": 419479556
+ },
+ "static_xla_tshirt": {
+  "exposed_us": 59999.0,
+  "overlap": 0.07693846153846151
+ },
+ "xla_lhs": {
+  "all_reduce_wasted_cycles": 21196.205000000024,
+  "all_to_all_wasted_cycles": 40381.477000000006,
+  "total_wasted_cycles": 61577.68200000003,
+  "total_cycles": 170486.10400000002,
+  "memory_pressure_peak": 5003968556.0,
+  "cycles_per_microsecond": 1.0,
+  "total_us": 170486.10400000002,
+  "wasted_us": 61577.68200000003,
+  "n_computations": 1
+ },
+ "measured": {
+  "comm_busy_us": 62355.07833333336,
+  "compute_busy_us": 122658.54766666656,
+  "exposed_comm_us": 61775.0741666667,
+  "window_us": 185754.36916666664,
+  "overlap_ratio": 0.009301634801356706
+ },
+ "compute_kernel_check": {
+  "matched_ops": 84,
+  "predicted_us": 34496.01127740004,
+  "measured_us": 61100.265,
+  "ratio_total": 0.5645803872929199,
+  "ratio_median": 0.5950025825489239,
+  "ratio_p10": 0.29918094918351135,
+  "ratio_p90": 1.1625749350724026
+ }
+}

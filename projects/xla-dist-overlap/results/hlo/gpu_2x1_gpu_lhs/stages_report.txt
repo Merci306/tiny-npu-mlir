@@ -1,0 +1,11 @@
+01_before_optimizations.hlo        instrs= 1405  copies=  0 (0.0 MiB)  collective payload=640.0 MiB  [all-gather=4, all-reduce=2, all-to-all=8, reduce-scatter=4]
+02_after_shardy_propagation.hlo    instrs= 1346  copies=120 (13364.3 MiB)  collective payload=640.0 MiB  [all-gather=4, all-reduce=2, all-to-all=8, reduce-scatter=4]
+03_after_spmd_partitioning.hlo     instrs= 1264  copies=214 (15717.8 MiB)  collective payload=720.0 MiB  [all-gather=4, all-reduce=15, all-to-all=8, reduce-scatter=4]
+04_before_scheduling.hlo           instrs= 2224  copies=  9 (310.2 MiB)  collective payload=400.0 MiB  [all-reduce (async)=5, all-to-all (async)=8]
+05_after_lhs.hlo                   instrs= 2224  copies=  9 (310.2 MiB)  collective payload=400.0 MiB  [all-reduce (async)=5, all-to-all (async)=8]
+06_after_optimizations.hlo         instrs= 2215  copies=  1 (0.2 MiB)  collective payload=400.0 MiB  [all-reduce (async)=5, all-to-all=1, all-to-all (async)=7]
+
+redundancy candidates in 03_after_spmd_partitioning.hlo: 0
+
+XLA latency-hiding-scheduler estimate (its own cost model): total 116109 us, wasted (exposed) 11981 us, memory_pressure_peak 4772.2 MiB, cycles_per_us=1.0
+  all_to_all_wasted_cycles: 11981

@@ -1,0 +1,16 @@
+[==========] Running 7 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 4 tests from CalibratedLatencyEstimatorTest
+[       OK ] CalibratedLatencyEstimatorTest.AllGatherLatencyFollowsBytes (0 ms)
+[       OK ] CalibratedLatencyEstimatorTest.AllReduceUsesTwiceTheWireFactor (0 ms)
+[       OK ] CalibratedLatencyEstimatorTest.UncalibratedKindsFallBack (0 ms)
+[       OK ] CalibratedLatencyEstimatorTest.NodeCostIsDelegated (0 ms)
+[----------] 4 tests from CalibratedLatencyEstimatorTest (0 ms total)
+[----------] 3 tests from CalibratedLatencyEstimatorParseTest
+[       OK ] CalibratedLatencyEstimatorParseTest.RejectsBadEntries (0 ms)
+[       OK ] CalibratedLatencyEstimatorParseTest.WireFactors (0 ms)
+[       OK ] CalibratedLatencyEstimatorParseTest.ParsesEntries (0 ms)
+[----------] 3 tests from CalibratedLatencyEstimatorParseTest (0 ms total)
+[----------] Global test environment tear-down
+[==========] 7 tests from 2 test suites ran. (0 ms total)
+[  PASSED  ] 7 tests.

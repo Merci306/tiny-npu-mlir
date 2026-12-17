@@ -1,0 +1,76 @@
+{
+ "name": "lhs_pgle_model",
+ "note": "LHS + PGLE profile from the calibrated model",
+ "gpus": "0,1",
+ "mesh": "2x1",
+ "preset": "gpu",
+ "mode": "train",
+ "flags": [
+  "--xla_gpu_enable_latency_hiding_scheduler=true",
+  "--xla_gpu_pgle_profile_file_or_directory_path=<path>"
+ ],
+ "command": "python experiments/run_config.py --name lhs_pgle_model --gpus 0,1 --mesh 2x1 --preset gpu --flags=--xla_gpu_enable_latency_hiding_scheduler=true --xla_gpu_pgle_profile_file_or_directory_path=<path> --out-root results/sweep/2gpu_2x1 --steps 20 --profile-steps 3 --device rtx3090 --link rtx3090_gpus01 --note=LHS + PGLE profile from the calibrated model",
+ "other_gpu_processes_before": [],
+ "other_gpu_processes_after": [],
+ "processes_on_other_gpus_before": [
+  "gpu3 pid=2045980 mem=2336 MiB"
+ ],
+ "processes_on_other_gpus_after": [
+  "gpu2 pid=2048766 mem=534 MiB",
+  "gpu3 pid=2048356 mem=260 MiB"
+ ],
+ "step_ms": {
+  "median": 159.41259311512113,
+  "p10": 153.36381085217,
+  "p90": 165.2605663985014,
+  "min": 151.18391904979944,
+  "max": 166.50914400815964,
+  "n": 20,
+  "spread_pct": 9.613559794045228
+ },
+ "tokens_per_s": 102777.32567945971,
+ "peak_bytes_in_use": 5718553600,
+ "compiled_temp_bytes": 5332635928,
+ "static": {
+  "comm_us": 61784.099175586765,
+  "exposed_us": 29371.18042411707,
+  "overlap": 0.5246158669296788,
+  "upper_bound": 0.9858088836754333,
+  "compute_us": 112762.46995339179,
+  "makespan_us": 142133.6503775089,
+  "collectives": 13,
+  "async_collectives": 11,
+  "payload_bytes": 419479556
+ },
+ "static_xla_tshirt": {
+  "exposed_us": 34969.0,
+  "overlap": 0.4620153846153846
+ },
+ "xla_lhs": {
+  "all_reduce_wasted_cycles": 6025.507000000058,
+  "all_to_all_wasted_cycles": 25554.186999999998,
+  "total_wasted_cycles": 31579.694000000054,
+  "total_cycles": 129242.10399999999,
+  "memory_pressure_peak": 5003968556.0,
+  "cycles_per_microsecond": 1.0,
+  "total_us": 129242.10399999999,
+  "wasted_us": 31579.694000000054,
+  "n_computations": 1
+ },
+ "measured": {
+  "comm_busy_us": 65325.4616666667,
+  "compute_busy_us": 123205.99499999997,
+  "exposed_comm_us": 28731.646500000104,
+  "window_us": 153212.80083333334,
+  "overlap_ratio": 0.5601769085596702
+ },
+ "compute_kernel_check": {
+  "matched_ops": 89,
+  "predicted_us": 32052.471054104695,
+  "measured_us": 69737.1695,
+  "ratio_total": 0.4596181818664822,
+  "ratio_median": 0.5342664595351831,
+  "ratio_p10": 0.2757207470663556,
+  "ratio_p90": 1.2250742904122525
+ }
+}

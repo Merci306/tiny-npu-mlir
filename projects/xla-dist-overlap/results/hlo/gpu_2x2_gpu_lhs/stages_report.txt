@@ -1,0 +1,26 @@
+01_before_optimizations.hlo        instrs= 1405  copies=  0 (0.0 MiB)  collective payload=480.0 MiB  [all-gather=4, all-reduce=2, all-to-all=8, reduce-scatter=4]
+02_after_shardy_propagation.hlo    instrs= 1346  copies=120 (11699.7 MiB)  collective payload=480.0 MiB  [all-gather=4, all-reduce=2, all-to-all=8, reduce-scatter=4]
+03_after_spmd_partitioning.hlo     instrs= 1360  copies=214 (8019.0 MiB)  collective payload=1852.1 MiB  [all-gather=16, all-reduce=28, all-to-all=12, reduce-scatter=4]
+04_before_scheduling.hlo           instrs= 2462  copies=  8 (139.1 MiB)  collective payload=1340.0 MiB  [all-gather (async)=14, all-reduce (async)=4, all-to-all (async)=12, reduce-scatter (async)=8]
+05_after_lhs.hlo                   instrs= 2462  copies=  8 (139.1 MiB)  collective payload=1340.0 MiB  [all-gather (async)=14, all-reduce (async)=4, all-to-all (async)=12, reduce-scatter (async)=8]
+06_after_optimizations.hlo         instrs= 2441  copies=  1 (0.1 MiB)  collective payload=1340.0 MiB  [all-gather=3, all-gather (async)=11, all-reduce (async)=4, all-to-all=5, all-to-all (async)=7, reduce-scatter=6, reduce-scatter (async)=2]
+
+redundancy candidates in 03_after_spmd_partitioning.hlo: 12
+  - all-reduce all-reduce is only sliced afterwards: reduce-scatter candidate
+  - all-reduce all-reduce.1 is only sliced afterwards: reduce-scatter candidate
+  - all-reduce all-reduce.2 is only sliced afterwards: reduce-scatter candidate
+  - all-reduce all-reduce.3 is only sliced afterwards: reduce-scatter candidate
+  - all-gather all-gather.4 consumes copy sharding_constraint.40 (8.00 MiB) -- layout change before the collective
+  - all-reduce all-reduce.4 is only sliced afterwards: reduce-scatter candidate
+  - all-reduce all-reduce.5 is only sliced afterwards: reduce-scatter candidate
+  - all-gather all-gather.7 consumes copy sharding_constraint.44 (8.00 MiB) -- layout change before the collective
+  - all-reduce all-reduce.6 is only sliced afterwards: reduce-scatter candidate
+  - all-reduce all-reduce.7 is only sliced afterwards: reduce-scatter candidate
+  - all-gather all-gather.10 consumes copy sharding_constraint.46 (8.00 MiB) -- layout change before the collective
+  - all-gather all-gather.11 consumes copy sharding_constraint.42 (8.00 MiB) -- layout change before the collective
+
+XLA latency-hiding-scheduler estimate (its own cost model): total 249121 us, wasted (exposed) 119943 us, memory_pressure_peak 2506.1 MiB, cycles_per_us=1.0
+  all_gather_wasted_cycles: 37972
+  all_reduce_wasted_cycles: 3999
+  all_to_all_wasted_cycles: 45982
+  reduce_scatter_wasted_cycles: 31990

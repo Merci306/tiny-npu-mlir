@@ -1,0 +1,678 @@
+From 880aa7ec33f5bf941fb5313417c7d8cb55f20fbd Mon Sep 17 00:00:00 2001
+From: Merci306 <136437049+Merci306@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 09:01:03 +0700
+Subject: [PATCH] [XLA] Add CalibratedLatencyEstimator: alpha-beta collective
+ latencies
+
+The T-shirt-size estimator (ApproximateLatencyEstimator /
+GpuLatencyEstimator), which XLA:GPU uses when the analytical SoL model is
+not enabled (e.g. pre-Hopper GPUs), gives every async collective the same
+latency (kHighLatency) whatever its size and interconnect. On a host-staged
+PCIe system a 40 MiB all-to-all takes ~5 ms while a tiny one takes ~30 us,
+but both get the same overlap window.
+
+CalibratedLatencyEstimator computes the start->done latency of calibrated
+collective kinds as alpha + wire_bytes / bus_bandwidth with nccl-tests ring
+factors, per (kind, group size), parsed from "kind:n:alpha_us:busbw_GBps;..."
+and delegates node costs and uncalibrated pairs to a fallback estimator.
+
+Tests: unit tests for parsing, wire factors, payload/group size and
+fallback; a latency_hiding_scheduler_test case showing that with T-shirt
+sizes a 32-byte all-gather gets more overlapped compute than a 4-MiB one,
+while the calibrated estimator covers the large gather's latency.
+---
+ xla/hlo/transforms/hlo_scheduling/BUILD       |  35 ++++
+ .../calibrated_latency_estimator.cc           | 181 ++++++++++++++++++
+ .../calibrated_latency_estimator.h            | 106 ++++++++++
+ .../calibrated_latency_estimator_test.cc      | 174 +++++++++++++++++
+ .../latency_hiding_scheduler_test.cc          |  93 +++++++++
+ 5 files changed, 589 insertions(+)
+ create mode 100644 xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.cc
+ create mode 100644 xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.h
+ create mode 100644 xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator_test.cc
+
+diff --git a/xla/hlo/transforms/hlo_scheduling/BUILD b/xla/hlo/transforms/hlo_scheduling/BUILD
+index d116bef..3a9dffd 100644
+--- a/xla/hlo/transforms/hlo_scheduling/BUILD
++++ b/xla/hlo/transforms/hlo_scheduling/BUILD
+@@ -45,6 +45,39 @@ cc_library(
+     ],
+ )
+ 
++cc_library(
++    name = "calibrated_latency_estimator",
++    srcs = ["calibrated_latency_estimator.cc"],
++    hdrs = ["calibrated_latency_estimator.h"],
++    deps = [
++        ":hlo_schedule_graph",
++        ":latency_estimator",
++        "//xla:shape_util",
++        "//xla/hlo/ir:hlo",
++        "@com_google_absl//absl/container:flat_hash_map",
++        "@com_google_absl//absl/status",
++        "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings",
++        "@com_google_absl//absl/strings:string_view",
++    ],
++)
++
++xla_cc_test(
++    name = "calibrated_latency_estimator_test",
++    srcs = ["calibrated_latency_estimator_test.cc"],
++    deps = [
++        ":approximate_latency_estimator",
++        ":calibrated_latency_estimator",
++        "//xla:shape_util",
++        "//xla/hlo/ir:hlo",
++        "//xla/hlo/testlib:hlo_hardware_independent_test_base",
++        "//xla/tests:xla_internal_test_main",
++        "@com_google_absl//absl/log:check",
++        "@com_google_absl//absl/strings:string_view",
++        "@com_google_googletest//:gtest",
++    ],
++)
++
+ cc_library(
+     name = "async_tracker",
+     srcs = ["async_tracker.cc"],
+@@ -180,6 +213,8 @@ xla_cc_test(
+     name = "latency_hiding_scheduler_test",
+     srcs = ["latency_hiding_scheduler_test.cc"],
+     deps = [
++        ":approximate_latency_estimator",
++        ":calibrated_latency_estimator",
+         ":latency_hiding_scheduler",
+         "//xla:debug_options_flags",
+         "//xla:frontend_attributes",
+diff --git a/xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.cc b/xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.cc
+new file mode 100644
+index 0000000..954397f
+--- /dev/null
++++ b/xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.cc
+@@ -0,0 +1,181 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.h"
++
++#include <cstdint>
++#include <memory>
++#include <optional>
++#include <utility>
++#include <vector>
++
++#include "absl/status/status.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/numbers.h"
++#include "absl/strings/str_cat.h"
++#include "absl/strings/str_split.h"
++#include "absl/strings/string_view.h"
++#include "absl/strings/strip.h"
++#include "xla/hlo/ir/hlo_casting_utils.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_instructions.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/hlo/transforms/hlo_scheduling/hlo_schedule_graph.h"
++#include "xla/hlo/transforms/hlo_scheduling/latency_estimator.h"
++
++namespace xla {
++
++CalibratedLatencyEstimator::CalibratedLatencyEstimator(
++    LinkTable table, std::unique_ptr<LatencyEstimator> fallback,
++    ShapeSizeFunction shape_size, GetCanonicalAsyncOpFunc func)
++    : LatencyEstimator(std::move(func)),
++      table_(std::move(table)),
++      fallback_(std::move(fallback)),
++      shape_size_(std::move(shape_size)) {}
++
++absl::StatusOr<CalibratedLatencyEstimator::LinkTable>
++CalibratedLatencyEstimator::ParseLinkTable(absl::string_view spec) {
++  LinkTable table;
++  for (absl::string_view entry :
++       absl::StrSplit(spec, ';', absl::SkipWhitespace())) {
++    std::vector<absl::string_view> fields = absl::StrSplit(entry, ':');
++    if (fields.size() != 4) {
++      return absl::InvalidArgumentError(absl::StrCat(
++          "expected kind:n:alpha_us:busbw_GBps, got '", entry, "'"));
++    }
++    for (absl::string_view& field : fields) {
++      field = absl::StripAsciiWhitespace(field);
++    }
++    absl::StatusOr<HloOpcode> kind = StringToHloOpcode(fields[0]);
++    if (!kind.ok()) {
++      return kind.status();
++    }
++    int64_t group_size = 0;
++    double alpha_us = 0.0;
++    double busbw = 0.0;
++    if (!absl::SimpleAtoi(fields[1], &group_size) || group_size < 0 ||
++        !absl::SimpleAtod(fields[2], &alpha_us) || alpha_us < 0.0 ||
++        !absl::SimpleAtod(fields[3], &busbw) || busbw <= 0.0) {
++      return absl::InvalidArgumentError(
++          absl::StrCat("bad numbers in link table entry '", entry, "'"));
++    }
++    table[*kind][group_size] = LinkParams{alpha_us, busbw};
++  }
++  return table;
++}
++
++double CalibratedLatencyEstimator::WireFactor(HloOpcode kind,
++                                              int64_t group_size) {
++  if (group_size <= 1) {
++    return 0.0;
++  }
++  const double n = static_cast<double>(group_size);
++  switch (kind) {
++    case HloOpcode::kAllGather:
++    case HloOpcode::kReduceScatter:
++    case HloOpcode::kAllToAll:
++    case HloOpcode::kRaggedAllToAll:
++      return (n - 1.0) / n;
++    case HloOpcode::kAllReduce:
++      return 2.0 * (n - 1.0) / n;
++    default:
++      return 1.0;
++  }
++}
++
++int64_t CalibratedLatencyEstimator::GroupSize(const HloInstruction& collective) {
++  if (const auto* coll = DynCast<HloCollectiveInstruction>(&collective)) {
++    if (!coll->replica_groups().empty()) {
++      return coll->replica_groups()[0].replica_ids_size();
++    }
++    // Empty replica groups: every participant of the program.
++    const HloModule* module = collective.GetModule();
++    if (module != nullptr) {
++      return module->config().num_partitions() *
++             module->config().replica_count();
++    }
++    return 1;
++  }
++  switch (collective.opcode()) {
++    case HloOpcode::kCollectivePermute:
++    case HloOpcode::kCollectivePermuteStart:
++    case HloOpcode::kSend:
++    case HloOpcode::kRecv:
++      return 2;
++    default:
++      return 1;
++  }
++}
++
++int64_t CalibratedLatencyEstimator::PayloadBytes(
++    const HloInstruction& collective, HloOpcode kind,
++    int64_t group_size) const {
++  int64_t bytes = 0;
++  for (const HloInstruction* operand : collective.operands()) {
++    bytes += shape_size_(operand->shape());
++  }
++  return kind == HloOpcode::kAllGather ? bytes * group_size : bytes;
++}
++
++std::optional<double> CalibratedLatencyEstimator::CollectiveLatencyUs(
++    const HloInstruction& start) const {
++  const CanonicalAsyncOp op = GetCanonicalAsyncOp(start);
++  if (op.outer != HloOpcode::kAsyncStart) {
++    return std::nullopt;
++  }
++  auto kind_it = table_.find(op.inner);
++  if (kind_it == table_.end()) {
++    return std::nullopt;
++  }
++  const HloInstruction* collective = start.opcode() == HloOpcode::kAsyncStart
++                                         ? start.async_wrapped_instruction()
++                                         : &start;
++  const int64_t n = GroupSize(*collective);
++  auto params = kind_it->second.find(n);
++  if (params == kind_it->second.end()) {
++    params = kind_it->second.find(0);
++  }
++  if (params == kind_it->second.end()) {
++    return std::nullopt;
++  }
++  const double wire_bytes =
++      static_cast<double>(PayloadBytes(*collective, op.inner, n)) *
++      WireFactor(op.inner, n);
++  // 1 GB/s == 1e3 bytes per microsecond.
++  return params->second.alpha_us +
++         wire_bytes / (params->second.bus_bandwidth_gb_per_s * 1e3);
++}
++
++LatencyEstimator::TimeCost CalibratedLatencyEstimator::GetLatencyBetween(
++    const HloGraphNode& from, const HloGraphNode& target) const {
++  if (IsAsyncPair(from, target)) {
++    if (std::optional<double> us = CollectiveLatencyUs(from.GetInstr())) {
++      return *us * CyclesPerMicrosecond();
++    }
++  }
++  return fallback_->GetLatencyBetween(from, target);
++}
++
++LatencyEstimator::TimeCost CalibratedLatencyEstimator::NodeCost(
++    const HloInstruction* instr) const {
++  return fallback_->NodeCost(instr);
++}
++
++int CalibratedLatencyEstimator::CyclesPerMicrosecond() const {
++  return fallback_->CyclesPerMicrosecond();
++}
++
++}  // namespace xla
+diff --git a/xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.h b/xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.h
+new file mode 100644
+index 0000000..683478f
+--- /dev/null
++++ b/xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.h
+@@ -0,0 +1,106 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#ifndef XLA_HLO_TRANSFORMS_HLO_SCHEDULING_CALIBRATED_LATENCY_ESTIMATOR_H_
++#define XLA_HLO_TRANSFORMS_HLO_SCHEDULING_CALIBRATED_LATENCY_ESTIMATOR_H_
++
++#include <cstdint>
++#include <functional>
++#include <memory>
++#include <optional>
++
++#include "absl/container/flat_hash_map.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/string_view.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/hlo/transforms/hlo_scheduling/hlo_schedule_graph.h"
++#include "xla/hlo/transforms/hlo_scheduling/latency_estimator.h"
++#include "xla/shape.h"
++
++namespace xla {
++
++// Latency estimator whose async-collective latencies come from measured link
++// parameters, one alpha-beta model per collective kind and group size:
++//
++//   latency_us = alpha_us + wire_bytes / bus_bandwidth
++//
++// wire_bytes uses the ring factors of nccl-tests: (n-1)/n of the per-device
++// buffer for all-gather, reduce-scatter and all-to-all, 2(n-1)/n for
++// all-reduce and 1 for collective-permute. The per-device buffer is the
++// gathered output for all-gather and the operand size otherwise.
++//
++// Everything else (node costs, pairs of uncalibrated kinds, non-async edges)
++// is delegated to `fallback`. Latencies are expressed in the fallback's cycles
++// (latency_us * fallback->CyclesPerMicrosecond()), so the scheduler compares
++// them with node costs of the same unit.
++//
++// Motivation: the T-shirt-size estimator used on GPUs without an analytical
++// model gives every collective the same latency (kHighLatency), whatever its
++// size and whatever the interconnect, so a 64 KiB and a 64 MiB all-to-all get
++// the same overlap window.
++class CalibratedLatencyEstimator : public LatencyEstimator {
++ public:
++  struct LinkParams {
++    double alpha_us = 0.0;
++    double bus_bandwidth_gb_per_s = 0.0;
++  };
++  // Group size -> parameters; group size 0 matches any group size.
++  using KindTable = absl::flat_hash_map<int64_t, LinkParams>;
++  using LinkTable = absl::flat_hash_map<HloOpcode, KindTable>;
++  using ShapeSizeFunction = std::function<int64_t(const Shape&)>;
++
++  static constexpr absl::string_view kName = "calibrated";
++
++  CalibratedLatencyEstimator(
++      LinkTable table, std::unique_ptr<LatencyEstimator> fallback,
++      ShapeSizeFunction shape_size,
++      GetCanonicalAsyncOpFunc func = DefaultGetCanonicalAsyncOp);
++
++  // Parses "kind:n:alpha_us:busbw_GBps;..." where kind is an HLO opcode name
++  // (all-gather, all-reduce, reduce-scatter, all-to-all, collective-permute)
++  // and n == 0 matches any group size, e.g.
++  // "all-to-all:2:25.3:3.93;all-gather:0:32.5:3.18".
++  static absl::StatusOr<LinkTable> ParseLinkTable(absl::string_view spec);
++
++  // Fraction of the per-device buffer each device sends in a ring algorithm.
++  static double WireFactor(HloOpcode kind, int64_t group_size);
++
++  // Number of devices in each group of `collective` (2 for permutes).
++  static int64_t GroupSize(const HloInstruction& collective);
++
++  // Per-device payload of `collective` in bytes (nccl-tests convention).
++  int64_t PayloadBytes(const HloInstruction& collective, HloOpcode kind,
++                       int64_t group_size) const;
++
++  // Calibrated latency in microseconds of the async collective started by
++  // `start` (an async-start or a *-start op), or nullopt if its kind and
++  // group size are not in the table.
++  std::optional<double> CollectiveLatencyUs(const HloInstruction& start) const;
++
++  TimeCost GetLatencyBetween(const HloGraphNode& from,
++                             const HloGraphNode& target) const override;
++  TimeCost NodeCost(const HloInstruction* instr) const override;
++  int CyclesPerMicrosecond() const override;
++
++ private:
++  LinkTable table_;
++  std::unique_ptr<LatencyEstimator> fallback_;
++  ShapeSizeFunction shape_size_;
++};
++
++}  // namespace xla
++
++#endif  // XLA_HLO_TRANSFORMS_HLO_SCHEDULING_CALIBRATED_LATENCY_ESTIMATOR_H_
+diff --git a/xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator_test.cc b/xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator_test.cc
+new file mode 100644
+index 0000000..aca95ab
+--- /dev/null
++++ b/xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator_test.cc
+@@ -0,0 +1,174 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.h"
++
++#include <cstdint>
++#include <memory>
++#include <optional>
++
++#include <gmock/gmock.h>
++#include <gtest/gtest.h>
++#include "absl/log/check.h"
++#include "absl/strings/string_view.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/hlo/testlib/hlo_hardware_independent_test_base.h"
++#include "xla/hlo/transforms/hlo_scheduling/approximate_latency_estimator.h"
++#include "xla/shape.h"
++#include "xla/shape_util.h"
++
++namespace xla {
++namespace {
++
++int64_t ShapeSizeBytes(const Shape& shape) {
++  if (shape.IsTuple()) {
++    int64_t total = 0;
++    for (const Shape& s : shape.tuple_shapes()) {
++      total += ShapeSizeBytes(s);
++    }
++    return total;
++  }
++  return shape.IsArray() ? ShapeUtil::ByteSizeOfElements(shape) : 0;
++}
++
++std::unique_ptr<CalibratedLatencyEstimator> MakeEstimator(
++    absl::string_view spec) {
++  auto table = CalibratedLatencyEstimator::ParseLinkTable(spec);
++  CHECK_OK(table.status());
++  return std::make_unique<CalibratedLatencyEstimator>(
++      *table, std::make_unique<ApproximateLatencyEstimator>(), ShapeSizeBytes);
++}
++
++class CalibratedLatencyEstimatorTest : public HloHardwareIndependentTestBase {
++ protected:
++  auto Parse(absl::string_view text) {
++    return ParseAndReturnVerifiedModule(text, GetModuleConfigForTest());
++  }
++};
++
++TEST(CalibratedLatencyEstimatorParseTest, ParsesEntries) {
++  auto table = CalibratedLatencyEstimator::ParseLinkTable(
++      "all-gather:2:32.5:3.18; all-to-all:0:25:4");
++  ASSERT_OK(table.status());
++  EXPECT_DOUBLE_EQ((*table)[HloOpcode::kAllGather][2].alpha_us, 32.5);
++  EXPECT_DOUBLE_EQ((*table)[HloOpcode::kAllGather][2].bus_bandwidth_gb_per_s,
++                   3.18);
++  EXPECT_DOUBLE_EQ((*table)[HloOpcode::kAllToAll][0].alpha_us, 25.0);
++}
++
++TEST(CalibratedLatencyEstimatorParseTest, RejectsBadEntries) {
++  EXPECT_FALSE(CalibratedLatencyEstimator::ParseLinkTable("all-gather:2:1").ok());
++  EXPECT_FALSE(
++      CalibratedLatencyEstimator::ParseLinkTable("not-an-op:2:1:1").ok());
++  EXPECT_FALSE(
++      CalibratedLatencyEstimator::ParseLinkTable("all-gather:2:1:0").ok());
++}
++
++TEST(CalibratedLatencyEstimatorParseTest, WireFactors) {
++  EXPECT_DOUBLE_EQ(
++      CalibratedLatencyEstimator::WireFactor(HloOpcode::kAllGather, 4), 0.75);
++  EXPECT_DOUBLE_EQ(
++      CalibratedLatencyEstimator::WireFactor(HloOpcode::kAllReduce, 4), 1.5);
++  EXPECT_DOUBLE_EQ(CalibratedLatencyEstimator::WireFactor(
++                       HloOpcode::kCollectivePermute, 4),
++                   1.0);
++  EXPECT_DOUBLE_EQ(
++      CalibratedLatencyEstimator::WireFactor(HloOpcode::kAllToAll, 1), 0.0);
++}
++
++constexpr absl::string_view kAllGatherModule = R"(
++HloModule module, is_scheduled=true
++
++add {
++  x = f32[] parameter(0)
++  y = f32[] parameter(1)
++  ROOT s = f32[] add(x, y)
++}
++
++ENTRY entry {
++  p0 = f32[8,256,256] parameter(0)
++  p1 = f32[16,256,256] parameter(1)
++  ag-small = (f32[8,256,256], f32[16,256,256]) all-gather-start(p0),
++    replica_groups={{0,1}}, dimensions={0}
++  ag-small-done = f32[16,256,256] all-gather-done(ag-small)
++  ag-big = (f32[16,256,256], f32[32,256,256]) all-gather-start(p1),
++    replica_groups={{0,1}}, dimensions={0}
++  ag-big-done = f32[32,256,256] all-gather-done(ag-big)
++  ar = f32[8,256,256] all-reduce-start(p0), replica_groups={{0,1}},
++    to_apply=add
++  ar-done = f32[8,256,256] all-reduce-done(ar)
++  ROOT t = (f32[16,256,256], f32[32,256,256], f32[8,256,256])
++    tuple(ag-small-done, ag-big-done, ar-done)
++}
++)";
++
++TEST_F(CalibratedLatencyEstimatorTest, AllGatherLatencyFollowsBytes) {
++  ASSERT_OK_AND_ASSIGN(auto module,
++                       Parse(kAllGatherModule));
++  auto estimator = MakeEstimator("all-gather:2:30:3");
++  // 2 MiB operand gathered over 2 devices: 4 MiB per device, half of it on
++  // the wire -> 2097152 B / (3 GB/s) = 699.05 us, plus alpha.
++  std::optional<double> small =
++      estimator->CollectiveLatencyUs(*FindInstruction(module.get(), "ag-small"));
++  std::optional<double> big =
++      estimator->CollectiveLatencyUs(*FindInstruction(module.get(), "ag-big"));
++  ASSERT_TRUE(small.has_value());
++  ASSERT_TRUE(big.has_value());
++  EXPECT_NEAR(*small, 30.0 + 2097152.0 / 3000.0, 1e-6);
++  EXPECT_NEAR(*big, 30.0 + 2.0 * 2097152.0 / 3000.0, 1e-6);
++}
++
++TEST_F(CalibratedLatencyEstimatorTest, UncalibratedKindsFallBack) {
++  ASSERT_OK_AND_ASSIGN(auto module,
++                       Parse(kAllGatherModule));
++  auto estimator = MakeEstimator("all-gather:2:30:3");
++  EXPECT_FALSE(
++      estimator->CollectiveLatencyUs(*FindInstruction(module.get(), "ar"))
++          .has_value());
++  // Group size 4 is not calibrated and there is no wildcard entry.
++  auto only4 = MakeEstimator("all-gather:4:30:3");
++  EXPECT_FALSE(
++      only4->CollectiveLatencyUs(*FindInstruction(module.get(), "ag-big"))
++          .has_value());
++  // ... but a wildcard matches.
++  auto any = MakeEstimator("all-gather:0:30:3");
++  EXPECT_TRUE(any->CollectiveLatencyUs(*FindInstruction(module.get(), "ag-big"))
++                  .has_value());
++}
++
++TEST_F(CalibratedLatencyEstimatorTest, AllReduceUsesTwiceTheWireFactor) {
++  ASSERT_OK_AND_ASSIGN(auto module,
++                       Parse(kAllGatherModule));
++  auto estimator = MakeEstimator("all-reduce:2:10:2");
++  // 2 MiB all-reduce over 2 devices: 2 * (1/2) * 2 MiB on the wire.
++  std::optional<double> ar =
++      estimator->CollectiveLatencyUs(*FindInstruction(module.get(), "ar"));
++  ASSERT_TRUE(ar.has_value());
++  EXPECT_NEAR(*ar, 10.0 + 2097152.0 / 2000.0, 1e-6);
++}
++
++TEST_F(CalibratedLatencyEstimatorTest, NodeCostIsDelegated) {
++  ASSERT_OK_AND_ASSIGN(auto module,
++                       Parse(kAllGatherModule));
++  auto estimator = MakeEstimator("all-gather:2:30:3");
++  ApproximateLatencyEstimator approx;
++  const HloInstruction* root = module->entry_computation()->root_instruction();
++  EXPECT_EQ(estimator->NodeCost(root), approx.NodeCost(root));
++  EXPECT_EQ(estimator->CyclesPerMicrosecond(), approx.CyclesPerMicrosecond());
++}
++
++}  // namespace
++}  // namespace xla
+diff --git a/xla/hlo/transforms/hlo_scheduling/latency_hiding_scheduler_test.cc b/xla/hlo/transforms/hlo_scheduling/latency_hiding_scheduler_test.cc
+index 6d3280b..7f8cdf1 100644
+--- a/xla/hlo/transforms/hlo_scheduling/latency_hiding_scheduler_test.cc
++++ b/xla/hlo/transforms/hlo_scheduling/latency_hiding_scheduler_test.cc
+@@ -53,6 +53,8 @@ limitations under the License.
+ #include "xla/hlo/testlib/hlo_hardware_independent_test_base.h"
+ #include "xla/hlo/testlib/verified_hlo_module.h"
+ #include "xla/hlo/transforms/collectives/async_collective_creator.h"
++#include "xla/hlo/transforms/hlo_scheduling/approximate_latency_estimator.h"
++#include "xla/hlo/transforms/hlo_scheduling/calibrated_latency_estimator.h"
+ #include "xla/hlo/transforms/legalize_scheduling_annotations.h"
+ #include "xla/service/device_assignment.h"
+ #include "xla/service/hlo_cost_analysis.h"
+@@ -8003,5 +8005,96 @@ ENTRY %main (x: f32[4]) -> ((f32[4], f32[4]), f32[4]) {
+   EXPECT_LE(no_rerun_result.final_memory_peak, 25000);
+ }
+ 
++
++// The T-shirt-size estimator gives every async collective the same latency
++// (kHighLatency), so nothing tells the scheduler that a 4-MiB all-gather needs
++// more overlap than a 32-byte one; with this graph it even puts most of the
++// convolutions in the small gather's window. A link-calibrated estimator
++// (alpha-beta per collective kind and group size, e.g. fitted to nccl-tests)
++// makes the big gather's window large enough to cover its latency.
++TEST_F(LatencyHidingSchedulerTest, CalibratedEstimatorSizesWindowsByBytes) {
++  constexpr absl::string_view kHlo = R"(
++HloModule module, is_scheduled=true
++
++ENTRY entry {
++  p0 = f32[16,64,256]{2,1,0} parameter(0)
++  p1 = f32[16,64,256]{2,1,0} parameter(1)
++  p2 = f32[4]{0} parameter(2)
++  p3 = f32[8,256,256]{2,1,0} parameter(3)
++  ag-small = (f32[4]{0}, f32[8]{0}) all-gather-start(p2),
++    replica_groups={{0,1}}, dimensions={0}
++  ag-small-done = f32[8]{0} all-gather-done(ag-small)
++  ag-big = (f32[8,256,256]{2,1,0}, f32[16,256,256]{2,1,0})
++    all-gather-start(p3), replica_groups={{0,1}}, dimensions={0}
++  ag-big-done = f32[16,256,256]{2,1,0} all-gather-done(ag-big)
++  c0 = f32[16,256,256]{2,1,0} convolution(p0, p1),
++    window={size=16 stride=15 lhs_dilate=16}, dim_labels=0fb_0io->0fb
++  c1 = f32[16,256,256]{2,1,0} convolution(p0, p1),
++    window={size=16 stride=15 lhs_dilate=16}, dim_labels=0fb_0io->0fb
++  c2 = f32[16,256,256]{2,1,0} convolution(p0, p1),
++    window={size=16 stride=15 lhs_dilate=16}, dim_labels=0fb_0io->0fb
++  c3 = f32[16,256,256]{2,1,0} convolution(p0, p1),
++    window={size=16 stride=15 lhs_dilate=16}, dim_labels=0fb_0io->0fb
++  c4 = f32[16,256,256]{2,1,0} convolution(p0, p1),
++    window={size=16 stride=15 lhs_dilate=16}, dim_labels=0fb_0io->0fb
++  c5 = f32[16,256,256]{2,1,0} convolution(p0, p1),
++    window={size=16 stride=15 lhs_dilate=16}, dim_labels=0fb_0io->0fb
++  ROOT t = (f32[8]{0}, f32[16,256,256]{2,1,0}, f32[16,256,256]{2,1,0},
++    f32[16,256,256]{2,1,0}, f32[16,256,256]{2,1,0}, f32[16,256,256]{2,1,0},
++    f32[16,256,256]{2,1,0}, f32[16,256,256]{2,1,0})
++    tuple(ag-small-done, ag-big-done, c0, c1, c2, c3, c4, c5)
++}
++)";
++  auto convolutions_between = [](absl::Span<HloInstruction* const> sequence,
++                                 absl::string_view start,
++                                 absl::string_view done) {
++    const int begin = GetIndex(sequence, start);
++    const int end = GetIndex(sequence, done);
++    int count = 0;
++    for (int i = std::min(begin, end) + 1; i < std::max(begin, end); ++i) {
++      count += sequence[i]->opcode() == HloOpcode::kConvolution;
++    }
++    return count;
++  };
++  // Returns {convolutions in the small window, in the big window}.
++  auto schedule = [&](std::unique_ptr<LatencyEstimator> estimator)
++      -> absl::StatusOr<std::pair<int, int>> {
++    ABSL_ASSIGN_OR_RETURN(auto module, ParseHloText(kHlo));
++    ABSL_RETURN_IF_ERROR(
++        RunScheduler(module.get(), GetDefaultSchedConfig(),
++                     std::move(estimator))
++            .status());
++    const std::vector<HloInstruction*>& sequence =
++        module->schedule().sequence(module->entry_computation()).instructions();
++    return std::make_pair(
++        convolutions_between(sequence, "ag-small", "ag-small-done"),
++        convolutions_between(sequence, "ag-big", "ag-big-done"));
++  };
++
++  ASSERT_OK_AND_ASSIGN(auto tshirt,
++                       schedule(std::make_unique<ApproximateLatencyEstimator>()));
++  // 0.2 GB/s bus bandwidth: 10.1 us for the 32-byte gather, 10.5 ms (about
++  // two 5000-cycle convolutions) for the 4-MiB one.
++  ASSERT_OK_AND_ASSIGN(auto table, CalibratedLatencyEstimator::ParseLinkTable(
++                                       "all-gather:2:10:0.2"));
++  ASSERT_OK_AND_ASSIGN(
++      auto calibrated,
++      schedule(std::make_unique<CalibratedLatencyEstimator>(
++          table, std::make_unique<ApproximateLatencyEstimator>(),
++          ShapeSizeBytes)));
++  SCOPED_TRACE(absl::StrCat("convolutions in windows (small, big): T-shirt (",
++                            tshirt.first, ", ", tshirt.second,
++                            "), calibrated (", calibrated.first, ", ",
++                            calibrated.second, ")"));
++  // T-shirt sizes: the 32-byte gather gets more compute than the 4-MiB one.
++  EXPECT_LT(tshirt.second, tshirt.first);
++  // Calibrated: at least the two convolutions that cover 10.5 ms of
++  // latency go into the big gather's window, and it is no smaller than the
++  // small gather's.
++  EXPECT_GE(calibrated.second, 2);
++  EXPECT_GT(calibrated.second, tshirt.second);
++  EXPECT_GE(calibrated.second, calibrated.first);
++}
++
+ }  // namespace
+ }  // namespace xla
+-- 
+2.25.1
+

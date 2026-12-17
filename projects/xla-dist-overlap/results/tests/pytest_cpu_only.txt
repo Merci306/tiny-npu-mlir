@@ -1,0 +1,4 @@
+................sss..........                                            [100%]
+=========================== short test summary info ============================
+SKIPPED [3] tests/test_model.py:65: needs 2 GPUs, found 0
+26 passed, 3 skipped in 17.82s

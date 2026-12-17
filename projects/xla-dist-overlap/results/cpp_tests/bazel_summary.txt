@@ -1,0 +1,5 @@
+INFO: Elapsed time: 22.230s, Critical Path: 17.84s
+INFO: Build completed successfully, 8 total actions
+//xla/hlo/transforms/hlo_scheduling:calibrated_latency_estimator_test    PASSED in 0.0s
+//xla/hlo/transforms/hlo_scheduling:latency_hiding_scheduler_test        PASSED in 4.2s
+Executed 2 out of 2 tests: 2 tests pass.

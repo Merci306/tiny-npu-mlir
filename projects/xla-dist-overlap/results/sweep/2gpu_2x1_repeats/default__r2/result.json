@@ -1,0 +1,58 @@
+{
+ "name": "default__r2",
+ "note": "interleaved round 2",
+ "gpus": "0,1",
+ "mesh": "2x1",
+ "preset": "gpu",
+ "mode": "train",
+ "flags": [],
+ "command": "python experiments/run_config.py --name default__r2 --gpus 0,1 --mesh 2x1 --flags= --out-root results/sweep/2gpu_2x1_repeats --link rtx3090_gpus01 --note=interleaved round 2",
+ "other_gpu_processes_before": [],
+ "other_gpu_processes_after": [],
+ "processes_on_other_gpus_before": [],
+ "processes_on_other_gpus_after": [],
+ "step_ms": {
+  "median": 183.1220188178122,
+  "p10": 179.30526100099087,
+  "p90": 188.60787339508533,
+  "min": 176.55105516314507,
+  "max": 190.36210607737303,
+  "n": 20,
+  "spread_pct": 7.541993586237466
+ },
+ "tokens_per_s": 89470.39851226419,
+ "peak_bytes_in_use": 5114072832,
+ "compiled_temp_bytes": 4728155160,
+ "static": {
+  "comm_us": 61784.099175586765,
+  "exposed_us": 61722.69566590109,
+  "overlap": 0.0009938400090802046,
+  "upper_bound": 0.9995998306405988,
+  "compute_us": 113057.28982853977,
+  "makespan_us": 174779.98549444086,
+  "collectives": 13,
+  "async_collectives": 6,
+  "payload_bytes": 419479556
+ },
+ "static_xla_tshirt": {
+  "exposed_us": 48998.0,
+  "overlap": 0.24618461538461534
+ },
+ "xla_lhs": {},
+ "measured": {
+  "comm_busy_us": 65334.9945,
+  "compute_busy_us": 116855.6956666666,
+  "exposed_comm_us": 65214.78966666668,
+  "window_us": 183712.38550000003,
+  "overlap_ratio": 0.0018398231185788871
+ },
+ "compute_kernel_check": {
+  "matched_ops": 105,
+  "predicted_us": 47629.757893599606,
+  "measured_us": 70926.72466666666,
+  "ratio_total": 0.6715347158274193,
+  "ratio_median": 0.9560017377373992,
+  "ratio_p10": 0.4689347703259384,
+  "ratio_p90": 1.7020917071737265
+ }
+}

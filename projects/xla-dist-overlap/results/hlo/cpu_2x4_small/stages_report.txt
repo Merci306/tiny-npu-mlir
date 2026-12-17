@@ -1,0 +1,18 @@
+01_before_optimizations.hlo        instrs= 1404  copies=  0 (0.0 MiB)  collective payload=12.5 MiB  [all-gather=4, all-reduce=2, all-to-all=8, reduce-scatter=4]
+02_after_shardy_propagation.hlo    instrs= 1541  copies=120 (137.7 MiB)  collective payload=12.5 MiB  [all-gather=4, all-reduce=2, all-to-all=8, reduce-scatter=4]
+03_after_spmd_partitioning.hlo     instrs= 1576  copies=214 (48.5 MiB)  collective payload=26.5 MiB  [all-gather=16, all-reduce=28, all-to-all=12, reduce-scatter=4]
+06_after_optimizations.hlo         instrs= 3290  copies=134 (58.1 MiB)  collective payload=48.8 MiB  [all-gather=16, all-reduce=11, all-to-all=12, reduce-scatter=4]
+
+redundancy candidates in 03_after_spmd_partitioning.hlo: 12
+  - all-reduce all-reduce is only sliced afterwards: reduce-scatter candidate
+  - all-reduce all-reduce.1 is only sliced afterwards: reduce-scatter candidate
+  - all-reduce all-reduce.2 is only sliced afterwards: reduce-scatter candidate
+  - all-reduce all-reduce.3 is only sliced afterwards: reduce-scatter candidate
+  - all-gather all-gather.4 consumes copy sharding_constraint.40 (0.12 MiB) -- layout change before the collective
+  - all-reduce all-reduce.4 is only sliced afterwards: reduce-scatter candidate
+  - all-reduce all-reduce.5 is only sliced afterwards: reduce-scatter candidate
+  - all-gather all-gather.7 consumes copy sharding_constraint.44 (0.12 MiB) -- layout change before the collective
+  - all-reduce all-reduce.6 is only sliced afterwards: reduce-scatter candidate
+  - all-reduce all-reduce.7 is only sliced afterwards: reduce-scatter candidate
+  - all-gather all-gather.10 consumes copy sharding_constraint.46 (0.12 MiB) -- layout change before the collective
+  - all-gather all-gather.11 consumes copy sharding_constraint.42 (0.12 MiB) -- layout change before the collective

@@ -1,0 +1,71 @@
+{
+ "name": "lhs_pgle_model__r3",
+ "note": "interleaved round 3",
+ "gpus": "0,1",
+ "mesh": "2x1",
+ "preset": "gpu",
+ "mode": "train",
+ "flags": [
+  "--xla_gpu_enable_latency_hiding_scheduler=true",
+  "--xla_gpu_pgle_profile_file_or_directory_path=<path>"
+ ],
+ "command": "python experiments/run_config.py --name lhs_pgle_model__r3 --gpus 0,1 --mesh 2x1 --flags=--xla_gpu_enable_latency_hiding_scheduler=true --xla_gpu_pgle_profile_file_or_directory_path=<path> --out-root results/sweep/2gpu_2x1_repeats --link rtx3090_gpus01 --note=interleaved round 3",
+ "other_gpu_processes_before": [],
+ "other_gpu_processes_after": [],
+ "processes_on_other_gpus_before": [],
+ "processes_on_other_gpus_after": [],
+ "step_ms": {
+  "median": 153.00812758505344,
+  "p10": 149.12183862179518,
+  "p90": 155.2510280162096,
+  "min": 147.57121354341507,
+  "max": 159.35137029737234,
+  "n": 20,
+  "spread_pct": 7.699039874472663
+ },
+ "tokens_per_s": 107079.27911144811,
+ "peak_bytes_in_use": 5718538240,
+ "compiled_temp_bytes": 5332620568,
+ "static": {
+  "comm_us": 61784.099175586765,
+  "exposed_us": 23168.432022400288,
+  "overlap": 0.6250097948898312,
+  "upper_bound": 0.9858088836754332,
+  "compute_us": 112762.46995339176,
+  "makespan_us": 135930.90197579205,
+  "collectives": 13,
+  "async_collectives": 12,
+  "payload_bytes": 419479556
+ },
+ "static_xla_tshirt": {
+  "exposed_us": 27967.0,
+  "overlap": 0.5697384615384615
+ },
+ "xla_lhs": {
+  "all_reduce_wasted_cycles": 6025.360000000046,
+  "all_to_all_wasted_cycles": 17973.489999999987,
+  "total_wasted_cycles": 23998.850000000035,
+  "total_cycles": 124242.10399999999,
+  "memory_pressure_peak": 5003968556.0,
+  "cycles_per_microsecond": 1.0,
+  "total_us": 124242.10399999999,
+  "wasted_us": 23998.850000000035,
+  "n_computations": 1
+ },
+ "measured": {
+  "comm_busy_us": 68268.26633333333,
+  "compute_busy_us": 126891.95483333344,
+  "exposed_comm_us": 24592.298833333243,
+  "window_us": 153138.44799999997,
+  "overlap_ratio": 0.6397696886975792
+ },
+ "compute_kernel_check": {
+  "matched_ops": 92,
+  "predicted_us": 36978.389544089216,
+  "measured_us": 69656.48333333334,
+  "ratio_total": 0.5308678786888114,
+  "ratio_median": 0.716747846652853,
+  "ratio_p10": 0.2919384297094086,
+  "ratio_p90": 1.1828185568158518
+ }
+}

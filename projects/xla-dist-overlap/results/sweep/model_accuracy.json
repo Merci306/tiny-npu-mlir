@@ -1,0 +1,19 @@
+{
+ "runs": 40,
+ "calibrated": {
+  "n": 40,
+  "mae_ms": 2.2866156220205562,
+  "max_abs_err_ms": 6.405497199031956
+ },
+ "xla_tshirt_emulated": {
+  "n": 40,
+  "mae_ms": 9.281252583333327,
+  "max_abs_err_ms": 20.058569500000054
+ },
+ "xla_lhs_reported_wasted": {
+  "n": 31,
+  "mae_ms": 10.78968189784945,
+  "max_abs_err_ms": 47.702052166666675
+ },
+ "note": "absolute error of predicted vs measured exposed communication per step (ms); XLA's reported 'wasted' exists only for runs where the LHS ran"
+}

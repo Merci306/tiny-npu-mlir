@@ -1,0 +1,134 @@
+{
+ "trace": "xdo_nsys_lhs_cuda_gpu_trace.csv",
+ "steps": 3,
+ "measured": {
+  "devices": {
+   "NVIDIA GeForce RTX 3090 (0)": {
+    "comm_busy_us": 62166.30599999995,
+    "compute_busy_us": 116810.87566666662,
+    "exposed_comm_us": 21410.910999999927,
+    "overlap_ratio": 0.6555865648507417,
+    "window_us": 139705.355,
+    "n_comm_kernels": 39,
+    "n_kernels": 666
+   },
+   "NVIDIA GeForce RTX 3090 (1)": {
+    "comm_busy_us": 64533.01900000001,
+    "compute_busy_us": 114927.05266666692,
+    "exposed_comm_us": 23256.120333333227,
+    "overlap_ratio": 0.6396244791626249,
+    "window_us": 139508.10199999998,
+    "n_comm_kernels": 39,
+    "n_kernels": 663
+   }
+  },
+  "mean": {
+   "comm_busy_us": 63349.66249999998,
+   "compute_busy_us": 115868.96416666676,
+   "exposed_comm_us": 22333.51566666658,
+   "window_us": 139606.7285,
+   "overlap_ratio": 0.6474564380407459
+  },
+  "collectives": {
+   "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<(unsigned long)4096>)": {
+    "dur_us_min": 41304.996666666666,
+    "dur_us_median": 41891.154833333334,
+    "dur_us_max": 42477.31300000001,
+    "exposed_us_mean": 15335.032333333304,
+    "kernels_per_step": 8.0
+   },
+   "ncclDevKernel_AllReduce_bf16_RING(ncclDevKernelArgsStorage<(unsigned long)4096>)": {
+    "dur_us_min": 20814.385666666665,
+    "dur_us_median": 21190.356999999996,
+    "dur_us_max": 21566.32833333333,
+    "exposed_us_mean": 6998.4833333332745,
+    "kernels_per_step": 4.0
+   },
+   "ncclDevKernel_AllReduce_f32_RING(ncclDevKernelArgsStorage<(unsigned long)4096>)": {
+    "dur_us_min": 46.92366666666666,
+    "dur_us_median": 268.15066666666667,
+    "dur_us_max": 489.3776666666667,
+    "exposed_us_mean": 0.0,
+    "kernels_per_step": 1.0
+   }
+  }
+ },
+ "static": {
+  "module": "jit_train_step",
+  "is_scheduled": true,
+  "num_partitions": 2,
+  "estimator": "roofline:rtx3090 + link:rtx3090_gpus01",
+  "collectives": 13,
+  "async_collectives": 12,
+  "payload_bytes": 419479556,
+  "wire_bytes": 251707396.0,
+  "comm_us": 61784.099175586765,
+  "exposed_comm_us": 23444.817009527862,
+  "overlap_ratio": 0.6205363949242171,
+  "overlap_upper_bound": 0.9858088836754333,
+  "compute_us": 112389.52010945679,
+  "makespan_us": 135834.33711898464,
+  "by_kind": {
+   "all-reduce": {
+    "count": 5,
+    "async_count": 5,
+    "payload_bytes": 83935236,
+    "wire_bytes": 83935236.0,
+    "comm_us": 21390.538425811246,
+    "exposed_us": 8294.934571872465
+   },
+   "all-to-all": {
+    "count": 8,
+    "async_count": 7,
+    "payload_bytes": 335544320,
+    "wire_bytes": 167772160.0,
+    "comm_us": 40393.56074977552,
+    "exposed_us": 15149.882437655395
+   }
+  }
+ },
+ "static_xla_tshirt": {
+  "module": "jit_train_step",
+  "is_scheduled": true,
+  "num_partitions": 2,
+  "estimator": "xla-tshirt",
+  "collectives": 13,
+  "async_collectives": 12,
+  "payload_bytes": 419479556,
+  "wire_bytes": 251707396.0,
+  "comm_us": 65000.0,
+  "exposed_comm_us": 11993.0,
+  "overlap_ratio": 0.8154923076923077,
+  "overlap_upper_bound": 1.0,
+  "compute_us": 107091.0,
+  "makespan_us": 119084.0,
+  "by_kind": {
+   "all-reduce": {
+    "count": 5,
+    "async_count": 5,
+    "payload_bytes": 83935236,
+    "wire_bytes": 83935236.0,
+    "comm_us": 25000.0,
+    "exposed_us": 0.0
+   },
+   "all-to-all": {
+    "count": 8,
+    "async_count": 7,
+    "payload_bytes": 335544320,
+    "wire_bytes": 167772160.0,
+    "comm_us": 40000.0,
+    "exposed_us": 11993.0
+   }
+  }
+ },
+ "per_collective": [],
+ "compute_kernel_check": {
+  "matched_ops": 89,
+  "predicted_us": 36785.119653988324,
+  "measured_us": 74256.16816666667,
+  "ratio_total": 0.49538133413273855,
+  "ratio_median": 0.5345532659355081,
+  "ratio_p10": 0.23575026323823514,
+  "ratio_p90": 1.1718643396295239
+ }
+}

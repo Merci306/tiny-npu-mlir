@@ -1,0 +1,71 @@
+{
+ "name": "lhs_slop20__r1",
+ "note": "interleaved round 1",
+ "gpus": "0,1",
+ "mesh": "2x1",
+ "preset": "gpu",
+ "mode": "train",
+ "flags": [
+  "--xla_gpu_enable_latency_hiding_scheduler=true",
+  "--xla_gpu_memory_limit_slop_factor=20"
+ ],
+ "command": "python experiments/run_config.py --name lhs_slop20__r1 --gpus 0,1 --mesh 2x1 --flags=--xla_gpu_enable_latency_hiding_scheduler=true --xla_gpu_memory_limit_slop_factor=20 --out-root results/sweep/2gpu_2x1_repeats --link rtx3090_gpus01 --note=interleaved round 1",
+ "other_gpu_processes_before": [],
+ "other_gpu_processes_after": [],
+ "processes_on_other_gpus_before": [],
+ "processes_on_other_gpus_after": [],
+ "step_ms": {
+  "median": 170.53956259042025,
+  "p10": 168.14470943063498,
+  "p90": 174.21678639948368,
+  "min": 167.06475522369146,
+  "max": 174.78397022932768,
+  "n": 20,
+  "spread_pct": 4.526348542464145
+ },
+ "tokens_per_s": 96071.54932928356,
+ "peak_bytes_in_use": 3982144000,
+ "compiled_temp_bytes": 3596226328,
+ "static": {
+  "comm_us": 61784.099175586765,
+  "exposed_us": 38947.9425110639,
+  "overlap": 0.36961219746239005,
+  "upper_bound": 1.0,
+  "compute_us": 122223.23100264021,
+  "makespan_us": 161171.1735137041,
+  "collectives": 13,
+  "async_collectives": 8,
+  "payload_bytes": 419479556
+ },
+ "static_xla_tshirt": {
+  "exposed_us": 30992.0,
+  "overlap": 0.5232
+ },
+ "xla_lhs": {
+  "all_reduce_wasted_cycles": 7993.0,
+  "all_to_all_wasted_cycles": 22988.0,
+  "total_wasted_cycles": 30981.0,
+  "total_cycles": 151099.0,
+  "memory_pressure_peak": 5003968556.0,
+  "cycles_per_microsecond": 1.0,
+  "total_us": 151099.0,
+  "wasted_us": 30981.0,
+  "n_computations": 1
+ },
+ "measured": {
+  "comm_busy_us": 62703.15066666666,
+  "compute_busy_us": 127506.79716666663,
+  "exposed_comm_us": 37353.261166666634,
+  "window_us": 166502.3553333333,
+  "overlap_ratio": 0.4042841425108191
+ },
+ "compute_kernel_check": {
+  "matched_ops": 93,
+  "predicted_us": 29513.240720979193,
+  "measured_us": 64934.825000000004,
+  "ratio_total": 0.45450558650122164,
+  "ratio_median": 0.6439067092567661,
+  "ratio_p10": 0.33158880971600363,
+  "ratio_p90": 1.2036162285195193
+ }
+}

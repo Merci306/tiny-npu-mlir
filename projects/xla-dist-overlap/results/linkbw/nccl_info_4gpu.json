@@ -1,0 +1,40 @@
+{
+ "meta": {
+  "jax_version": "0.12.1",
+  "devices": [
+   "NVIDIA GeForce RTX 3090",
+   "NVIDIA GeForce RTX 3090",
+   "NVIDIA GeForce RTX 3090",
+   "NVIDIA GeForce RTX 3090"
+  ],
+  "n_devices": 4,
+  "cuda_visible_devices": "0,1,2,3",
+  "xla_flags": "",
+  "dtype": "float32",
+  "reps": 2,
+  "python": "3.12.13",
+  "command": "python bench/collective_bw.py --ops all_to_all --sizes 64K --reps 2 --out results/linkbw/nccl_info_4gpu.json",
+  "method": "differential timing of straight-line chains of K1 and K2 collectives"
+ },
+ "results": [
+  {
+   "op": "all_to_all",
+   "n": 4,
+   "size_bytes": 65536,
+   "k1": 4,
+   "k2": 24,
+   "t_op_us": 42.227632366120815,
+   "algbw_GBps": 1.551969559453195,
+   "busbw_GBps": 1.1639771695898964,
+   "t_k1_ms": [
+    0.5358932539820671,
+    0.5804989486932755
+   ],
+   "t_k2_ms": [
+    1.4009131118655205,
+    1.4045843854546547
+   ],
+   "spread_k2": 0.0026171996892822287
+  }
+ ]
+}
