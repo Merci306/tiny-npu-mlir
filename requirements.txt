@@ -1,0 +1,4 @@
+jax[cuda12]==0.12.1
+ml_dtypes>=0.5
+numpy
+pytest

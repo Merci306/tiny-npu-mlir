@@ -1,0 +1,28 @@
+# Red/green run of patches/0001 (script: tests first, then the fix; bazel test //xla/backends/gpu/hlo/transforms:dot_strength_reduction_test)
+# Per-test PASSED lines omitted (RED: 51 passed, GREEN: 55 passed); the commit printed at the end was b82e5e8, later reworded to 13aab36 (same tree).
+=== base 88251cfa2450f6b6727d0640b5cbf1fc39a2d9a9
+Switched to a new branch 'sfusion/dot-strength-reduction-accumulator-type'
+=== RED: new/updated tests only
+ 4 FAILED TESTS
+Executed 1 out of 1 test: 1 fails locally.
+[  FAILED  ] 4 tests, listed below:
+[  FAILED  ] DotStrengthReductionTest.MaintainsMetadata
+    FAILED  DotStrengthReductionTest.MaintainsMetadata (0.0s)
+[  FAILED  ] DotStrengthReductionTest.MaintainsMetadata (6 ms)
+[  FAILED  ] DotStrengthReductionTest.ProductsAreNotRoundedToTheOutputType
+    FAILED  DotStrengthReductionTest.ProductsAreNotRoundedToTheOutputType (0.0s)
+[  FAILED  ] DotStrengthReductionTest.ProductsAreNotRoundedToTheOutputType (0 ms)
+[  FAILED  ] DotStrengthReductionTest.UpcastBeforeMultiply
+    FAILED  DotStrengthReductionTest.UpcastBeforeMultiply (0.0s)
+[  FAILED  ] DotStrengthReductionTest.UpcastBeforeMultiply (1 ms)
+[  FAILED  ] DotStrengthReductionTest.UpcastBeforeMultiplyF8E4M3FN
+    FAILED  DotStrengthReductionTest.UpcastBeforeMultiplyF8E4M3FN (0.0s)
+[  FAILED  ] DotStrengthReductionTest.UpcastBeforeMultiplyF8E4M3FN (2 ms)
+INFO: Build completed, 1 test FAILED, 6 total actions
+[  PASSED  ] 51 tests.
+//xla/backends/gpu/hlo/transforms:dot_strength_reduction_test            FAILED in 0.1s
+=== GREEN: plus the fix
+Executed 1 out of 1 test: 1 test passes.
+//xla/backends/gpu/hlo/transforms:dot_strength_reduction_test            PASSED in 0.1s
+~/gcomp/xla_patch/out/0001-XLA-GPU-DotStrengthReduction-multiply-in-the-accumul.patch
+=== done

@@ -1,0 +1,13 @@
+// Hand-written: the kScaledDot form that XLA's composite-rewriter produces
+// from 02_scaled_dot_mxfp8.hlo (the `xla.scaled_dot` composite call).
+// x[64,4096] and w[4096,4096] in MXFP8 (E4M3 elements, one E8M0 scale per
+// 32 elements along K), contracting K on both sides, bf16 output.
+HloModule scaled_dot_mxfp8_kscaleddot
+
+ENTRY main {
+  xq = f8e4m3fn[64,4096] parameter(0)
+  xs = f8e8m0fnu[64,128] parameter(1)
+  wq = f8e4m3fn[4096,4096] parameter(2)
+  ws = f8e8m0fnu[4096,128] parameter(3)
+  ROOT y = bf16[64,4096] scaled-dot(xq, wq, xs, ws), lhs_contracting_dims={1}, rhs_contracting_dims={1}
+}

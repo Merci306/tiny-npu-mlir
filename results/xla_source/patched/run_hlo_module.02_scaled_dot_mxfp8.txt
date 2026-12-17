@@ -1,0 +1,10 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+
+ ** Running <repo>/hlo_cases/02_scaled_dot_mxfp8.hlo** 
+Running HLO module with runner HloRunner...
+... compiled and ran in 0.389257s.
+Running HLO module with runner HloRunner...
+... compiled and ran in 3.70627s.
+
+** Results on CUDA and interpreter are close enough. **
+0/1 runs failed.

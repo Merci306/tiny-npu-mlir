@@ -1,0 +1,30 @@
+# Build attempt 1: hermetic CUDA 12.9.1 + cuDNN 9.8.0 (FAILED)
+# command: XLA_SRC=... BAZEL=... CUDA_VERSION=12.9.1 CUDNN_VERSION=9.8.0 scripts/build_xla.sh --verbose_failures
+
+build --config cuda_nvcc
+build:cuda --repo_env HERMETIC_CUDA_VERSION=12.9.1
+build:cuda --repo_env HERMETIC_CUDA_COMPUTE_CAPABILITIES=sm_86,sm_120
+build:cuda --repo_env HERMETIC_CUDNN_VERSION=9.8.0
+build --config nonccl
+test --test_env LD_LIBRARY_PATH
+test --test_size_filters small,medium
+build --copt -Wno-sign-compare
+build --copt -Wno-error=unused-command-line-argument
+build --copt -Wno-gnu-offsetof-extensions
+build --build_tag_filters -no_oss,-rocm-only,-oneapi-only
+build --test_tag_filters -no_oss,-rocm-only,-oneapi-only
+test --build_tag_filters -no_oss,-rocm-only,-oneapi-only
+test --test_tag_filters -no_oss,-rocm-only,-oneapi-only
+build:cuda --repo_env HERMETIC_NVSHMEM_VERSION=3.2.5
+build --repo_env HERMETIC_PYTHON_VERSION=3.12
+
+ERROR: ~/gcomp/xla/xla/stream_executor/cuda/BUILD:3459:14: Compiling xla/stream_executor/cuda/cub_sort_kernel_cuda_impl.cu.cc failed: (Exit 2): nvcc_wrapper failed: error executing CppCompile command (from target //xla/stream_executor/cuda:cub_sort_kernel_cuda_type_bf16) 
+external/rules_ml_toolchain++toolchain_ext+llvm22_linux_x86_64/include/c++/v1/__type_traits/common_type.h(37): error: __builtin_common_type is not a template
+external/rules_ml_toolchain++cuda_redist_init_ext+cuda_nvcc/include/crt/math_functions.h(5350): error: namespace "std" has no member "__promote"
+external/rules_ml_toolchain++cuda_redist_init_ext+cuda_nvcc/include/crt/math_functions.h(5350): error: expected a ">"
+external/rules_ml_toolchain++cuda_redist_init_ext+cuda_nvcc/include/crt/math_functions.h(5351): error: expected a ";"
+...
+Distinct failing targets: 78 (all nvcc compiles: cub sort/scan kernels, rmm, topk, select_k, redzone, buffer comparator, ...)
+INFO: Build succeeded for only 3 of 6 top-level targets
+INFO: Elapsed time: 3076.322s, Critical Path: 61.01s
+ERROR: Build did NOT complete successfully

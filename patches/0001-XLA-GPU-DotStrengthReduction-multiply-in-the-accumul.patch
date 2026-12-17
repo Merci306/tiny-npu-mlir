@@ -1,0 +1,173 @@
+From 13aab36260062a8d1bb7e66b353ad27cb669116d Mon Sep 17 00:00:00 2001
+From: Merci306 <136437049+Merci306@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 09:43:58 +0700
+Subject: [PATCH] [XLA:GPU] DotStrengthReduction: multiply in the accumulator
+ type
+
+DotStrengthReduction rewrites small vector x matrix dots into an elementwise
+multiply and a reduction. It converted both operands to the dot's output
+type before the multiply, so a bf16 x bf16 -> bf16 dot rounded every product
+to bf16 and only then reduced in f32. A dot that is not strength-reduced
+(Triton or cuBLAS GEMM) forms the products exactly and accumulates in f32, so
+the numerics of a GEMV depended on whether (M + N) * K crossed the 1e7
+threshold.
+
+Before Hopper this was masked: GpuFloatSupport does not report bf16 multiply
+as supported, so FloatNormalization moved the multiply to f32. On sm_90 and
+newer the bf16 multiply survives. On an RTX 5090 (sm_120), a bf16 GEMV with
+M=1, N=1024, K=4096 (the k/v projection of an 8B Llama model at batch 1)
+exceeds the bound of exact products + f32 accumulation + one final bf16
+rounding by up to 1.75x (18.9x at N=256, K=512), while the same dot with
+products formed in f32 stays within it. The reduction fusion is memory bound
+and already upcasts to f32 for the reduce; the measured run time of the two
+forms does not differ.
+
+Convert the operands to GetGemmAccumulatorType(dot) instead. Integer, f64
+and complex dots keep their element type (the accumulator type equals the
+output type for them); f32 dots are unchanged.
+
+Tests: the three tests that encoded the old order (multiply, then upcast)
+now expect the upcast before the multiply, and a new test evaluates
+dot([a, c], [a, -1]) with a = 1 + 2^-7, c = 1 + 2^-6 = bf16(a * a): the
+exact result 2^-14 is preserved instead of cancelling to 0.
+---
+ xla/backends/gpu/hlo/transforms/BUILD         |  1 +
+ .../hlo/transforms/dot_strength_reduction.cc  |  6 ++-
+ .../transforms/dot_strength_reduction_test.cc | 50 ++++++++++++++++---
+ 3 files changed, 47 insertions(+), 10 deletions(-)
+
+diff --git a/xla/backends/gpu/hlo/transforms/BUILD b/xla/backends/gpu/hlo/transforms/BUILD
+index 861d8923..b44bf991 100644
+--- a/xla/backends/gpu/hlo/transforms/BUILD
++++ b/xla/backends/gpu/hlo/transforms/BUILD
+@@ -1778,6 +1778,7 @@ xla_cc_test(
+         "//xla/stream_executor/cuda:cuda_compute_capability",
+         "//xla/stream_executor/rocm:rocm_compute_capability",
+         "//xla/stream_executor/sycl:oneapi_compute_capability",
++        "//xla:xla_data_proto_cc",
+         "@com_google_absl//absl/log:check",
+         "@com_google_absl//absl/strings",
+         "@com_google_absl//absl/strings:string_view",
+diff --git a/xla/backends/gpu/hlo/transforms/dot_strength_reduction.cc b/xla/backends/gpu/hlo/transforms/dot_strength_reduction.cc
+index 68245da7..2aa4442d 100644
+--- a/xla/backends/gpu/hlo/transforms/dot_strength_reduction.cc
++++ b/xla/backends/gpu/hlo/transforms/dot_strength_reduction.cc
+@@ -645,8 +645,10 @@ absl::StatusOr<HloInstruction*> DotStrengthReduction::ExpandInstruction(
+   for (int i = 0; i < 2; ++i) {
+     DotOperandDims& our_dims = dot_dims[i];
+     DotOperandDims& other_dims = dot_dims[1 - i];
+-    // Convert operands to the dot resulting type.
+-    operands[i] = ConvertTo(operands[i], dot->shape().element_type(), metadata);
++    // Multiply in the accumulator type, as a GEMM does: the product of two
++    // narrower floats is exact there, so e.g. a bf16 dot does not round every
++    // product to bf16 before the reduction.
++    operands[i] = ConvertTo(operands[i], GetGemmAccumulatorType(dot), metadata);
+     // Ensure dimensions are in "batch, non-contracting, contracting" order.
+     operands[i] = PermuteDotOperandDimensions(operands[i], &our_dims, metadata);
+ 
+diff --git a/xla/backends/gpu/hlo/transforms/dot_strength_reduction_test.cc b/xla/backends/gpu/hlo/transforms/dot_strength_reduction_test.cc
+index f2006baa..af0b4642 100644
+--- a/xla/backends/gpu/hlo/transforms/dot_strength_reduction_test.cc
++++ b/xla/backends/gpu/hlo/transforms/dot_strength_reduction_test.cc
+@@ -36,6 +36,7 @@ limitations under the License.
+ #include "xla/stream_executor/device_description.h"
+ #include "xla/stream_executor/rocm/rocm_compute_capability.h"
+ #include "xla/stream_executor/sycl/oneapi_compute_capability.h"
++#include "xla/xla_data.pb.h"
+ 
+ namespace xla {
+ namespace gpu {
+@@ -75,7 +76,7 @@ ENTRY test {
+   EXPECT_TRUE(filecheck_result);
+ }
+ 
+-TEST_F(DotStrengthReductionTest, UpcastInReduction) {
++TEST_F(DotStrengthReductionTest, UpcastBeforeMultiply) {
+   const char* hlo_text = R"(
+ HloModule test
+ 
+@@ -95,8 +96,8 @@ ENTRY test {
+   CHECK_OK(module->Verify());
+ 
+   const char* filecheck_pattern = R"(
+-// CHECK: bf16[256,6144]{1,0} multiply
+-// CHECK: f32[256,6144]{1,0} convert
++// CHECK: f32[6144]{0} convert
++// CHECK: f32[256,6144]{1,0} multiply
+ // CHECK: f32[] constant(0)
+ // CHECK: f32[256]{0} reduce
+ // CHECK: bf16[256]{0} convert
+@@ -128,8 +129,8 @@ ENTRY test {
+   CHECK_OK(module->Verify());
+ 
+   const char* filecheck_pattern = R"(
+-// CHECK: bf16[256,6144]{1,0} multiply{{.*}}, metadata={op_name="test"}
+-// CHECK: f32[256,6144]{1,0} convert{{.*}}, metadata={op_name="test"}
++// CHECK: f32[6144]{0} convert{{.*}}, metadata={op_name="test"}
++// CHECK: f32[256,6144]{1,0} multiply{{.*}}, metadata={op_name="test"}
+ // CHECK: f32[256]{0} reduce{{.*}}, metadata={op_name="test"}
+ // CHECK: bf16[256]{0} convert{{.*}}, metadata={op_name="test"}
+ )";
+@@ -140,7 +141,7 @@ ENTRY test {
+   CHECK_OK(module->Verify());
+ }
+ 
+-TEST_F(DotStrengthReductionTest, UpcastInReductionF8E4M3FN) {
++TEST_F(DotStrengthReductionTest, UpcastBeforeMultiplyF8E4M3FN) {
+   const char* hlo_text = R"(
+ HloModule test
+ 
+@@ -160,8 +161,7 @@ ENTRY test {
+   CHECK_OK(module->Verify());
+ 
+   const char* filecheck_pattern = R"(
+-// CHECK: f8e4m3fn[8,32,16]{2,1,0} multiply
+-// CHECK: f32[8,32,16]{2,1,0} convert
++// CHECK: f32[8,32,16]{2,1,0} multiply
+ // CHECK: f32[] constant(0)
+ // CHECK: f32[8,32]{1,0} reduce
+ // CHECK: f8e4m3fn[8,32]{1,0} convert
+@@ -173,6 +173,40 @@ ENTRY test {
+   CHECK_OK(module->Verify());
+ }
+ 
++// With a = 1 + 2^-7 and c = 1 + 2^-6, both exact in bf16, a * a - c is 2^-14.
++// bf16(a * a) == c, so rounding the products to the bf16 output type before
++// the f32 reduction would cancel the result to 0.
++TEST_F(DotStrengthReductionTest, ProductsAreNotRoundedToTheOutputType) {
++  const char* hlo_text = R"(
++HloModule test
++
++ENTRY test {
++  p0 = bf16[2]{0} parameter(0)
++  p1 = bf16[2]{0} parameter(1)
++  ROOT dot = bf16[] dot(p0, p1), lhs_contracting_dims={0}, rhs_contracting_dims={0}
++}
++)";
++
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<VerifiedHloModule> module,
++                       ParseAndReturnVerifiedModule(hlo_text));
++  DotStrengthReduction pass{
++      se::GpuComputeCapability(se::CudaComputeCapability::Hopper())};
++  ASSERT_OK_AND_ASSIGN(bool changed, this->RunHloPass(&pass, module.get()));
++  EXPECT_TRUE(changed);
++  CHECK_OK(module->Verify());
++
++  const float a = 1.0f + 0x1p-7f;
++  const float c = 1.0f + 0x1p-6f;
++  ASSERT_OK_AND_ASSIGN(Literal lhs,
++                       LiteralUtil::CreateR1<float>({a, c}).Convert(BF16));
++  ASSERT_OK_AND_ASSIGN(Literal rhs,
++                       LiteralUtil::CreateR1<float>({a, -1.0f}).Convert(BF16));
++  ASSERT_OK_AND_ASSIGN(Literal result,
++                       HloEvaluator().Evaluate(*module, {&lhs, &rhs}));
++  ASSERT_OK_AND_ASSIGN(Literal result_f32, result.Convert(F32));
++  EXPECT_EQ(result_f32.GetFirstElement<float>(), 0x1p-14f);
++}
++
+ TEST_F(DotStrengthReductionTest, VectorVectorDotShouldBeStrengthReduced) {
+   const std::string& hlo_string = R"(
+ HloModule m
+-- 
+2.25.1
+

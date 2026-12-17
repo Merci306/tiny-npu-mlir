@@ -1,0 +1,8 @@
+01_baseline_dot_bf16: Mismatch count 35 (0.0134%) in shape bf16[64,4096] (262144 elements), abs bound 0.001, rel bound 0.001 1/1 runs failed. 
+02b_scaled_dot_mxfp4: ** Results on CUDA and interpreter are close enough. ** 0/1 runs failed. 
+02c_scaled_dot_mxfp8_kscaleddot: ** Results on CUDA and interpreter are close enough. ** 0/1 runs failed. 
+02_scaled_dot_mxfp8: ** Results on CUDA and interpreter are close enough. ** 0/1 runs failed. 
+03_rmsnorm_quant_dot: Mismatch count 29 (0.0111%) in shape bf16[64,4096] (262144 elements), abs bound 0.001, rel bound 0.001 1/1 runs failed. 
+04b_gqa_prefill: skipped (SKIP_RE)
+04_gqa_decode: ** Results on CUDA and interpreter are close enough. ** 0/1 runs failed. 
+05_gemv_bf16_strength_reduced: Mismatch count 16 (1.5625%) in shape bf16[1,1024] (1024 elements), abs bound 0.001, rel bound 0.001 1/1 runs failed. 

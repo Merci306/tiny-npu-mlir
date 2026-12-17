@@ -1,0 +1,744 @@
+{
+ "meta": {
+  "device": {
+   "platform": "gpu",
+   "device_kind": "NVIDIA GeForce RTX 3090",
+   "jax": "0.12.1",
+   "python": "3.12.13",
+   "compute_capability": "8.6",
+   "jaxlib": "0.12.1"
+  },
+  "label": "subchannel_on",
+  "xla_flags_extra": "--xla_gpu_experimental_enable_subchannel_dequantisation_fusion=true",
+  "command": "python scripts/fusion_report.py --label subchannel_on --only mxe4m3_dot,mxe2m1_dot --xla-flags=--xla_gpu_experimental_enable_subchannel_dequantisation_fusion=true --out results/cuda_sm86/fusion_subchannel_on.json",
+  "date_utc": "2026-12-17T02:12:44Z"
+ },
+ "rows": [
+  {
+   "case": "mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "wrapped_convert",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "wrapped_convert.2",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "wrapped_convert.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.3",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "convert",
+      "dot",
+      "multiply"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[convert]",
+    "kLoop[convert]",
+    "kLoop[convert]",
+    "kLoop[convert]",
+    "__triton_nested_gemm_fusion[broadcast,convert,dot,multiply] tile=64 warps=4 stages=1"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {
+    "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 8
+   },
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "wrapped_convert",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "loop_broadcast_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert"
+     ]
+    },
+    {
+     "name": "wrapped_convert.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "loop_broadcast_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "128"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "convert",
+      "dot",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "reduce"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[convert]",
+    "kLoop[broadcast,convert]",
+    "kLoop[convert]",
+    "kLoop[broadcast,convert]",
+    "__triton_nested_gemm_fusion[convert,dot,multiply] tile=1x64x128 warps=8 stages=3",
+    "kLoop[convert,reduce]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {
+    "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 32
+   },
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "scaled_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "wrapped_convert.2",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "wrapped_convert.3",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "wrapped_convert",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "wrapped_convert.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "128",
+        "128"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 4,
+      "num_ctas": 1
+     },
+     "contains": [
+      "broadcast",
+      "convert",
+      "dot",
+      "multiply"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[convert]",
+    "kLoop[convert]",
+    "kLoop[convert]",
+    "kLoop[convert]",
+    "__triton_nested_gemm_fusion[broadcast,convert,dot,multiply] tile=128x128 warps=4 stages=4"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {
+    "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 64
+   },
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "dequant_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "16"
+       ]
+      ],
+      "num_warps": "2",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "__triton_nested_gemm_fusion[dot] tile=16 warps=2 stages=3"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {
+    "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 4
+   },
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "dequant_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "reduce"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "__triton_nested_gemm_fusion[dot] tile=1x64x64 warps=4 stages=3",
+    "kLoop[convert,reduce]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {
+    "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 16
+   },
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe4m3_dot",
+   "variant": "dequant_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot_general.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "128",
+        "128"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 4,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "__triton_nested_gemm_fusion[dot] tile=128x128 warps=8 stages=4"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {
+    "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 32
+   },
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "scaled_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "gemm_fusion_scaled-dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "128",
+        "32"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 1,
+      "num_ctas": 1
+     },
+     "contains": [
+      "scaled-dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "__triton_nested_gemm_fusion[scaled-dot] tile=128x32 warps=4 stages=1"
+   ],
+   "scaled_dot_in_optimized_hlo": true,
+   "ptx_target": "sm_86",
+   "ptx_mma": {
+    "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 64
+   },
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "scaled_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply",
+      "reshape"
+     ]
+    },
+    {
+     "name": "fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply",
+      "reshape"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply,reshape]",
+    "kLoop[broadcast,convert,multiply,reshape]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "scaled_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply",
+      "reshape"
+     ]
+    },
+    {
+     "name": "fusion.2",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply",
+      "reshape"
+     ]
+    },
+    {
+     "name": "custom-call.1",
+     "opcode": "custom-call",
+     "custom_call_target": "__cublas$lt$matmul"
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply,reshape]",
+    "kLoop[broadcast,convert,multiply,reshape]",
+    "custom-call[__cublas$lt$matmul]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {},
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "dequant_dot",
+   "shape": "M1_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "16"
+       ]
+      ],
+      "num_warps": "2",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "__triton_nested_gemm_fusion[dot] tile=16 warps=2 stages=3"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {
+    "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 4
+   },
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "dequant_dot",
+   "shape": "M64_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "1",
+        "64",
+        "64"
+       ]
+      ],
+      "num_warps": "4",
+      "num_stages": 3,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    },
+    {
+     "name": "loop_reduce_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "convert",
+      "reduce"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "__triton_nested_gemm_fusion[dot] tile=1x64x64 warps=4 stages=3",
+    "kLoop[convert,reduce]"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {
+    "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 16
+   },
+   "ptx_lowp_cvt": {}
+  },
+  {
+   "case": "mxe2m1_dot",
+   "variant": "dequant_dot",
+   "shape": "M4096_N4096_K4096",
+   "kernel_ops": [
+    {
+     "name": "loop_convert_fusion",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "loop_convert_fusion.1",
+     "opcode": "fusion",
+     "fusion_kind": "kLoop",
+     "contains": [
+      "broadcast",
+      "convert",
+      "multiply"
+     ]
+    },
+    {
+     "name": "gemm_fusion_dot_general.1",
+     "opcode": "fusion",
+     "fusion_kind": "kCustom",
+     "backend_kind": "__triton_nested_gemm_fusion",
+     "triton_config": {
+      "output_tiles": [
+       [
+        "128",
+        "128"
+       ]
+      ],
+      "num_warps": "8",
+      "num_stages": 4,
+      "num_ctas": 1
+     },
+     "contains": [
+      "dot"
+     ]
+    }
+   ],
+   "kernels": [
+    "kLoop[broadcast,convert,multiply]",
+    "kLoop[broadcast,convert,multiply]",
+    "__triton_nested_gemm_fusion[dot] tile=128x128 warps=8 stages=4"
+   ],
+   "scaled_dot_in_optimized_hlo": false,
+   "ptx_target": "sm_86",
+   "ptx_mma": {
+    "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32": 32
+   },
+   "ptx_lowp_cvt": {}
+  }
+ ]
+}
