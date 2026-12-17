@@ -1,0 +1,5 @@
+# Versions used for every result in results/ (Python 3.12 / 3.13).
+jax[cuda12]==0.12.1    # use plain `jax==0.12.1` for the CPU / TPU-interpret paths
+numpy
+pytest
+matplotlib

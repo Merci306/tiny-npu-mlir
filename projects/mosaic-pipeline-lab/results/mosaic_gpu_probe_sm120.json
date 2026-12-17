@@ -1,0 +1,44 @@
+{
+ "env": {
+  "jax": "0.12.1",
+  "jaxlib": "0.12.1",
+  "python": "3.13.13",
+  "devices": [
+   "NVIDIA GeForce RTX 5090"
+  ],
+  "backend": "gpu",
+  "compute_capability": "12.0",
+  "core_count": 170,
+  "driver": "580.65.06",
+  "xla_flags": ""
+ },
+ "probes": {
+  "hopper_matmul_mgpu (wgmma, sm_90a)": {
+   "ran": false,
+   "returncode": 1,
+   "first_errors": [
+    "loc(\"<file>\":208:14): error: 'gpu.binary' op ptxas exited with non-zero error code 65280, output: ptxas <tmpfile> line 216; error   : Instruction 'wgmma.fence' not supported on .target 'sm_120a'",
+    "ptxas <tmpfile> line 216; error   : Instruction 'wgmma.fence' cannot be compiled for architecture 'sm_120a'",
+    "ptxas <tmpfile> line 294; error   : Instruction 'wgmma.mma_async with floating point types' not supported on .target 'sm_120a'",
+    "ptxas <tmpfile> line 294; error   : Instruction 'wgmma.mma_async with floating point types' cannot be compiled for architecture 'sm_120a'",
+    "ptxas <tmpfile> line 301; error   : Instruction 'wgmma.mma_async with floating point types' not supported on .target 'sm_120a'",
+    "ptxas <tmpfile> line 301; error   : Instruction 'wgmma.mma_async with floating point types' cannot be compiled for architecture 'sm_120a'",
+    "ptxas <tmpfile> line 308; error   : Instruction 'wgmma.mma_async with floating point types' not supported on .target 'sm_120a'",
+    "ptxas <tmpfile> line 308; error   : Instruction 'wgmma.mma_async with floating point types' cannot be compiled for architecture 'sm_120a'",
+    "ptxas <tmpfile> line 315; error   : Instruction 'wgmma.mma_async with floating point types' not supported on .target 'sm_120a'",
+    "ptxas <tmpfile> line 315; error   : Instruction 'wgmma.mma_async with floating point types' cannot be compiled for architecture 'sm_120a'",
+    "ptxas <tmpfile> line 321; error   : Instruction 'wgmma.mma_async with floating point types' not supported on .target 'sm_120a'",
+    "ptxas <tmpfile> line 321; error   : Instruction 'wgmma.mma_async with floating point types' cannot be compiled for architecture 'sm_120a'"
+   ]
+  },
+  "blackwell_matmul_mgpu (tcgen05, sm_100a)": {
+   "ran": false,
+   "returncode": 1,
+   "first_errors": [
+    "E1217 15:52:33.260352 2025642 error_handler.cc:38] LLVM ERROR: Cannot select: intrinsic %llvm.nvvm.tcgen05.fence.after.thread.sync",
+    "F1217 15:52:33.260365 2025642 error_handler.cc:44] *** Begin stack trace ***"
+   ]
+  }
+ },
+ "command": "python tools/probe_mosaic_gpu.py --out results/mosaic_gpu_probe_sm120.json"
+}

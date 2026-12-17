@@ -1,0 +1,313 @@
+{
+ "config": {
+  "d_model": 2048,
+  "d_ff": 1408,
+  "experts": 64,
+  "top_k": 6,
+  "tokens": 512
+ },
+ "variants": {
+  "clean": {
+   "kernels": [
+    "pallas_call.2",
+    "pallas_call.3"
+   ],
+   "findings": [],
+   "alarms": 0,
+   "warnings": 0,
+   "alarm_bytes": 0,
+   "max_abs_err_vs_ragged_dot_ref": 0.015625,
+   "ref_max_abs": 3.890625,
+   "expect_clean": true,
+   "as_expected": true,
+   "timing": {
+    "median_s": 0.0021448670886456966,
+    "p10_s": 0.0021215280052274466,
+    "p90_s": 0.0022964182309806345,
+    "min_s": 0.0020979871042072773,
+    "spread": 0.08153895720578955,
+    "reps": 123,
+    "pool": 4,
+    "compile_s": 1.6829577423632145,
+    "contention_max_other_procs": 0,
+    "attempts": 1,
+    "waited_s": 0.13487887382507324,
+    "contention_baseline": 0,
+    "contended": false
+   },
+   "gpu_after": {
+    "time_utc": "2026-12-17T08:59:01.661647+00:00",
+    "gpu_util_pct": 77.0,
+    "mem_used_mib": 4416.0,
+    "sm_clock_mhz": 1875.0,
+    "temp_c": 86.0,
+    "power_w": 326.04,
+    "other_compute_procs": 0,
+    "other_compute_mem_mib": 0
+   }
+  },
+  "clean_gelu_v4": {
+   "kernels": [
+    "pallas_call.2",
+    "pallas_call.3"
+   ],
+   "findings": [],
+   "alarms": 0,
+   "warnings": 0,
+   "alarm_bytes": 0,
+   "max_abs_err_vs_ragged_dot_ref": 0.015625,
+   "ref_max_abs": 4.40625,
+   "expect_clean": true,
+   "as_expected": true,
+   "timing": {
+    "median_s": 0.0014883026015013456,
+    "p10_s": 0.001479647820815444,
+    "p90_s": 0.0015752250328660011,
+    "min_s": 0.00143183465115726,
+    "spread": 0.0642189377040276,
+    "reps": 181,
+    "pool": 4,
+    "compile_s": 1.016276109032333,
+    "contention_max_other_procs": 0,
+    "attempts": 1,
+    "waited_s": 0.13427186012268066,
+    "contention_baseline": 0,
+    "contended": false
+   },
+   "gpu_after": {
+    "time_utc": "2026-12-17T08:59:11.880982+00:00",
+    "gpu_util_pct": 0.0,
+    "mem_used_mib": 4416.0,
+    "sm_clock_mhz": 1875.0,
+    "temp_c": 78.0,
+    "power_w": 313.47,
+    "other_compute_procs": 0,
+    "other_compute_mem_mib": 0
+   }
+  },
+  "torch_native": {
+   "kernels": [
+    "pallas_call.2",
+    "pallas_call.3"
+   ],
+   "findings": [],
+   "alarms": 0,
+   "warnings": 0,
+   "alarm_bytes": 0,
+   "max_abs_err_vs_ragged_dot_ref": 0.015625,
+   "ref_max_abs": 3.890625,
+   "expect_clean": true,
+   "as_expected": true,
+   "timing": {
+    "median_s": 0.00210902513936162,
+    "p10_s": 0.002072161016985774,
+    "p90_s": 0.002261868817731738,
+    "min_s": 0.002050472656264901,
+    "spread": 0.08995046915533039,
+    "reps": 123,
+    "pool": 4,
+    "compile_s": 1.0433102799579501,
+    "contention_max_other_procs": 0,
+    "attempts": 1,
+    "waited_s": 0.11568617820739746,
+    "contention_baseline": 0,
+    "contended": false
+   },
+   "gpu_after": {
+    "time_utc": "2026-12-17T08:59:26.527406+00:00",
+    "gpu_util_pct": 0.0,
+    "mem_used_mib": 16704.0,
+    "sm_clock_mhz": 1905.0,
+    "temp_c": 73.0,
+    "power_w": 320.66,
+    "other_compute_procs": 0,
+    "other_compute_mem_mib": 0
+   }
+  },
+  "torch_swapaxes": {
+   "kernels": [
+    "pallas_call.2",
+    "pallas_call.3"
+   ],
+   "findings": [
+    {
+     "severity": "ALARM",
+     "kernel": "pallas_call.2",
+     "side": "operand",
+     "instr": "wrapped_transpose",
+     "op": "fusion",
+     "shape": "bf16[64,2048,2816]{2,1,0}",
+     "bytes": 738197504.0,
+     "fusion_body_ops": [
+      "parameter",
+      "transpose"
+     ]
+    },
+    {
+     "severity": "ALARM",
+     "kernel": "pallas_call.3",
+     "side": "operand",
+     "instr": "wrapped_transpose.1",
+     "op": "fusion",
+     "shape": "bf16[64,1408,2048]{2,1,0}",
+     "bytes": 369098752.0,
+     "fusion_body_ops": [
+      "parameter",
+      "transpose"
+     ]
+    }
+   ],
+   "alarms": 2,
+   "warnings": 0,
+   "alarm_bytes": 1107296256.0,
+   "max_abs_err_vs_ragged_dot_ref": 0.015625,
+   "ref_max_abs": 3.890625,
+   "expect_clean": false,
+   "as_expected": true,
+   "timing": {
+    "median_s": 0.0026946007274091244,
+    "p10_s": 0.002675528428517282,
+    "p90_s": 0.002739791548810899,
+    "min_s": 0.002657687058672309,
+    "spread": 0.02384884693303213,
+    "reps": 94,
+    "pool": 4,
+    "compile_s": 0.9891920974478126,
+    "contention_max_other_procs": 0,
+    "attempts": 1,
+    "waited_s": 0.10541105270385742,
+    "contention_baseline": 0,
+    "contended": false
+   },
+   "gpu_after": {
+    "time_utc": "2026-12-17T08:59:30.118497+00:00",
+    "gpu_util_pct": 17.0,
+    "mem_used_mib": 16704.0,
+    "sm_clock_mhz": 1905.0,
+    "temp_c": 71.0,
+    "power_w": 315.02,
+    "other_compute_procs": 0,
+    "other_compute_mem_mib": 0
+   }
+  },
+  "pad_k256": {
+   "kernels": [
+    "pallas_call.2",
+    "pallas_call.3"
+   ],
+   "findings": [
+    {
+     "severity": "WARN",
+     "kernel": "pallas_call.2",
+     "side": "result",
+     "instr": "loop_pad_fusion",
+     "op": "fusion",
+     "shape": "bf16[3072,1536]{1,0}",
+     "bytes": 9437184.0,
+     "fusion_body_ops": [
+      "abs",
+      "add",
+      "broadcast",
+      "compare",
+      "constant",
+      "convert",
+      "divide",
+      "exponential",
+      "multiply",
+      "negate",
+      "pad",
+      "parameter",
+      "select",
+      "slice"
+     ]
+    },
+    {
+     "severity": "WARN",
+     "kernel": "pallas_call.3",
+     "side": "operand",
+     "instr": "loop_pad_fusion",
+     "op": "fusion",
+     "shape": "bf16[3072,1536]{1,0}",
+     "bytes": 9437184.0,
+     "fusion_body_ops": [
+      "abs",
+      "add",
+      "broadcast",
+      "compare",
+      "constant",
+      "convert",
+      "divide",
+      "exponential",
+      "multiply",
+      "negate",
+      "pad",
+      "parameter",
+      "select",
+      "slice"
+     ]
+    },
+    {
+     "severity": "ALARM",
+     "kernel": "pallas_call.3",
+     "side": "operand",
+     "instr": "loop_pad_fusion.1",
+     "op": "fusion",
+     "shape": "bf16[64,1536,2048]{2,1,0}",
+     "bytes": 402653184.0,
+     "fusion_body_ops": [
+      "constant",
+      "pad",
+      "parameter"
+     ]
+    }
+   ],
+   "alarms": 1,
+   "warnings": 2,
+   "alarm_bytes": 402653184.0,
+   "max_abs_err_vs_ragged_dot_ref": 0.015625,
+   "ref_max_abs": 3.890625,
+   "expect_clean": false,
+   "as_expected": true,
+   "timing": {
+    "median_s": 0.00233414932154119,
+    "p10_s": 0.002316220779903233,
+    "p90_s": 0.002404655097052455,
+    "min_s": 0.002302347682416439,
+    "spread": 0.037887172141510876,
+    "reps": 110,
+    "pool": 4,
+    "compile_s": 0.9867838267236948,
+    "contention_max_other_procs": 0,
+    "attempts": 1,
+    "waited_s": 0.11540865898132324,
+    "contention_baseline": 0,
+    "contended": false
+   },
+   "gpu_after": {
+    "time_utc": "2026-12-17T08:59:33.767191+00:00",
+    "gpu_util_pct": 0.0,
+    "mem_used_mib": 16704.0,
+    "sm_clock_mhz": 1905.0,
+    "temp_c": 69.0,
+    "power_w": 319.65,
+    "other_compute_procs": 0,
+    "other_compute_mem_mib": 0
+   }
+  }
+ },
+ "env": {
+  "jax": "0.12.1",
+  "jaxlib": "0.12.1",
+  "python": "3.12.13",
+  "devices": [
+   "NVIDIA GeForce RTX 3090"
+  ],
+  "backend": "gpu",
+  "compute_capability": "8.6",
+  "core_count": 82,
+  "driver": "570.133.07",
+  "xla_flags": ""
+ },
+ "all_as_expected": true,
+ "command": "python integration/check_xla_boundary.py --time --out results/boundary_sm86.json"
+}

@@ -1,0 +1,10 @@
+XLA_FLAGS = (none)
+per_expert_dot  calls=2 non-empty (call, expert) pairs=126 -> GEMMs in optimized HLO = 63
+ragged_dot      calls=8 GEMMs=8 pallas kernels=0
+dense_dot       calls=8 GEMMs=8 pallas kernels=0
+v3              calls=8 GEMMs=0 pallas kernels=8
+XLA_FLAGS = --xla_disable_hlo_passes=dot-merger
+per_expert_dot  calls=2 non-empty (call, expert) pairs=126 -> GEMMs in optimized HLO = 119
+ragged_dot      calls=8 GEMMs=8 pallas kernels=0
+dense_dot       calls=8 GEMMs=8 pallas kernels=0
+v3              calls=8 GEMMs=0 pallas kernels=8

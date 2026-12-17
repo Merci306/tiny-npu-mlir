@@ -1,0 +1,208 @@
+{
+ "env": {
+  "jax": "0.12.1",
+  "jaxlib": "0.12.1",
+  "python": "3.12.13",
+  "devices": [
+   "NVIDIA GeForce RTX 3090"
+  ],
+  "backend": "gpu",
+  "compute_capability": "8.6",
+  "core_count": 82,
+  "driver": "570.133.07",
+  "xla_flags": ""
+ },
+ "gpu": {
+  "time_utc": "2026-12-17T08:34:37.335968+00:00",
+  "gpu_util_pct": 0.0,
+  "mem_used_mib": 306.0,
+  "sm_clock_mhz": 1875.0,
+  "temp_c": 82.0,
+  "power_w": 176.99,
+  "other_compute_procs": 0,
+  "other_compute_mem_mib": 0
+ },
+ "rows": [
+  {
+   "median_s": 3.165059024468064e-05,
+   "p10_s": 3.06793546769768e-05,
+   "p90_s": 4.8385333502665166e-05,
+   "min_s": 2.9963906854391098e-05,
+   "spread": 0.5594201779116621,
+   "reps": 400,
+   "pool": 16,
+   "compile_s": 0.8129733391106129,
+   "contention_max_other_procs": 0,
+   "attempts": 1,
+   "waited_s": 0.10576915740966797,
+   "contention_baseline": 0,
+   "contended": false,
+   "variant": "compare_reduce",
+   "M": 8,
+   "tm": 16,
+   "E": 64,
+   "hlo_ops": {
+    "fusion": 7
+   }
+  },
+  {
+   "median_s": 0.00010729432688094676,
+   "p10_s": 9.585932712070644e-05,
+   "p90_s": 0.00011463455739431086,
+   "min_s": 9.353598579764366e-05,
+   "spread": 0.1749880988063546,
+   "reps": 400,
+   "pool": 16,
+   "compile_s": 1.0144550940021873,
+   "contention_max_other_procs": 0,
+   "attempts": 1,
+   "waited_s": 0.11478972434997559,
+   "contention_baseline": 0,
+   "contended": false,
+   "variant": "searchsorted_scan",
+   "M": 8,
+   "tm": 16,
+   "E": 64,
+   "hlo_ops": {
+    "fusion": 12,
+    "while": 1
+   }
+  },
+  {
+   "median_s": 3.1108560506254435e-05,
+   "p10_s": 3.068302758038044e-05,
+   "p90_s": 3.160441410727799e-05,
+   "min_s": 3.012089291587472e-05,
+   "spread": 0.029618423736202742,
+   "reps": 400,
+   "pool": 16,
+   "compile_s": 0.8828378366306424,
+   "contention_max_other_procs": 0,
+   "attempts": 1,
+   "waited_s": 0.10432648658752441,
+   "contention_baseline": 0,
+   "contended": false,
+   "variant": "compare_reduce",
+   "M": 64,
+   "tm": 16,
+   "E": 64,
+   "hlo_ops": {
+    "fusion": 7
+   }
+  },
+  {
+   "median_s": 0.0001087009150069207,
+   "p10_s": 9.565263171680271e-05,
+   "p90_s": 0.00011065551079809665,
+   "min_s": 9.309471352025867e-05,
+   "spread": 0.13801980489620302,
+   "reps": 400,
+   "pool": 16,
+   "compile_s": 0.9778412496671081,
+   "contention_max_other_procs": 0,
+   "attempts": 1,
+   "waited_s": 0.11652588844299316,
+   "contention_baseline": 0,
+   "contended": false,
+   "variant": "searchsorted_scan",
+   "M": 64,
+   "tm": 16,
+   "E": 64,
+   "hlo_ops": {
+    "fusion": 12,
+    "while": 1
+   }
+  },
+  {
+   "median_s": 3.247553831897676e-05,
+   "p10_s": 3.076580469496548e-05,
+   "p90_s": 4.3937133159488444e-05,
+   "min_s": 3.0031311325728893e-05,
+   "spread": 0.4055769094619265,
+   "reps": 400,
+   "pool": 16,
+   "compile_s": 0.8211379172280431,
+   "contention_max_other_procs": 0,
+   "attempts": 1,
+   "waited_s": 0.11585736274719238,
+   "contention_baseline": 0,
+   "contended": false,
+   "variant": "compare_reduce",
+   "M": 512,
+   "tm": 16,
+   "E": 64,
+   "hlo_ops": {
+    "fusion": 7
+   }
+  },
+  {
+   "median_s": 0.0001117765496019274,
+   "p10_s": 0.00010110955918207765,
+   "p90_s": 0.00011408583377487957,
+   "min_s": 9.44455387070775e-05,
+   "spread": 0.11609120731508223,
+   "reps": 400,
+   "pool": 16,
+   "compile_s": 0.9864955348894,
+   "contention_max_other_procs": 0,
+   "attempts": 1,
+   "waited_s": 0.10263276100158691,
+   "contention_baseline": 0,
+   "contended": false,
+   "variant": "searchsorted_scan",
+   "M": 512,
+   "tm": 16,
+   "E": 64,
+   "hlo_ops": {
+    "fusion": 12,
+    "while": 1
+   }
+  },
+  {
+   "median_s": 3.376390668563545e-05,
+   "p10_s": 3.183161607012153e-05,
+   "p90_s": 5.587649648077786e-05,
+   "min_s": 3.1087605748325586e-05,
+   "spread": 0.7121474607346315,
+   "reps": 400,
+   "pool": 16,
+   "compile_s": 0.9690766911953688,
+   "contention_max_other_procs": 0,
+   "attempts": 1,
+   "waited_s": 0.11266231536865234,
+   "contention_baseline": 0,
+   "contended": false,
+   "variant": "compare_reduce",
+   "M": 32768,
+   "tm": 32,
+   "E": 64,
+   "hlo_ops": {
+    "fusion": 7
+   }
+  },
+  {
+   "median_s": 0.00010883924551308155,
+   "p10_s": 9.838422993198037e-05,
+   "p90_s": 0.00011562186991795898,
+   "min_s": 9.406061144545674e-05,
+   "spread": 0.15837706247152175,
+   "reps": 400,
+   "pool": 16,
+   "compile_s": 1.0076408544555306,
+   "contention_max_other_procs": 0,
+   "attempts": 1,
+   "waited_s": 0.10706448554992676,
+   "contention_baseline": 0,
+   "contended": false,
+   "variant": "searchsorted_scan",
+   "M": 32768,
+   "tm": 32,
+   "E": 64,
+   "hlo_ops": {
+    "fusion": 12,
+    "while": 1
+   }
+  }
+ ],
+ "command": "python profiling/schedule_overhead.py --out results/schedule_overhead_sm86.json"
+}

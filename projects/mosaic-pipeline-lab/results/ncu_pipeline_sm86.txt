@@ -1,0 +1,5 @@
+# ncu Version 2025.1.1.0 (build 35528883) (public-release)
+# command: NCU=<ncu> profiling/ncu_pipeline_evidence.sh sm86
+# Not available on this host: performance counters are restricted to admins
+# (NVIDIA driver parameter RmProfilingAdminOnly: 1). ncu output for the first config:
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM

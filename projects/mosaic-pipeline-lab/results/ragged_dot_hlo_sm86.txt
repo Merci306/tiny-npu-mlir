@@ -1,0 +1,9 @@
+device: NVIDIA GeForce RTX 3090
+
+== M=8: optimized HLO summary ==
+opcode counts: {'add': 3, 'and': 1, 'bitcast': 7, 'broadcast': 5, 'compare': 2, 'concatenate': 1, 'constant': 4, 'convert': 1, 'dot': 1, 'fusion': 4, 'iota': 2, 'parameter': 13, 'reduce': 1, 'reduce-window': 2, 'select': 1, 'slice': 3, 'transpose': 1}
+   %dot.4 = f32[32,2048,8]{1,2,0} dot(%param_1, %param_0), lhs_batch_dims={0}, lhs_contracting_dims={1}, rhs_batch_dims={1}, rhs_contracting_dims={2}
+
+== M=4096: optimized HLO summary ==
+opcode counts: {'add': 2, 'and': 1, 'bitcast': 7, 'broadcast': 5, 'compare': 2, 'concatenate': 1, 'constant': 3, 'fusion': 3, 'get-tuple-element': 1, 'iota': 2, 'parameter': 10, 'reduce-window': 2, 'select': 1, 'slice': 3, 'transpose': 1}
+   %custom-call.1 = (bf16[4096,2048]{1,0}, s8[4194304]{0}) custom-call(%bitcast.4.0, %bitcast.3.0), custom_call_target="__cublas$lt$matmul"

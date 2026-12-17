@@ -1,0 +1,98 @@
+# ncu Version 2026.1.0.0 (build 37166530) (public-release)
+# command: NCU=<ncu> profiling/ncu_pipeline_evidence.sh sm120
+## tokens num_stages [tm tn tk warps] = 1 1
+==PROF== Profiling "gmm_sched": 0%....50%....100% - 1 pass
+tiling Tiling(tm=16, tn=64, tk=128, num_warps=4, num_stages=1, group_m=8)
+gmm_sched (2080, 1, 1)x(128, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+dram__bytes_read.sum                                                   (!) n/a
+gpu__time_duration.sum                                         us        42,43
+launch__occupancy_limit_registers                           block            6
+launch__occupancy_limit_shared_mem                          block            4
+launch__registers_per_thread                      register/thread           80
+sm__warps_active.avg.pct_of_peak_sustained_active               %        12,55
+smsp__inst_executed_op_global_ld.sum                         inst      155.264
+smsp__inst_executed_op_ldgsts.sum                            inst            0
+## tokens num_stages [tm tn tk warps] = 1 3
+==PROF== Profiling "gmm_sched": 0%....50%....100% - 1 pass
+tiling Tiling(tm=16, tn=64, tk=128, num_warps=4, num_stages=3, group_m=8)
+gmm_sched (2080, 1, 1)x(128, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+dram__bytes_read.sum                                                   (!) n/a
+gpu__time_duration.sum                                         us        42,27
+launch__occupancy_limit_registers                           block            7
+launch__occupancy_limit_shared_mem                          block            2
+launch__registers_per_thread                      register/thread           72
+sm__warps_active.avg.pct_of_peak_sustained_active               %        12,45
+smsp__inst_executed_op_global_ld.sum                         inst       11.904
+smsp__inst_executed_op_ldgsts.sum                            inst      161.280
+## tokens num_stages [tm tn tk warps] = 512 1
+==PROF== Profiling "gmm_sched": 0%....50%....100% - 1 pass
+tiling Tiling(tm=32, tn=128, tk=64, num_warps=4, num_stages=1, group_m=8)
+gmm_sched (3072, 1, 1)x(128, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+dram__bytes_read.sum                                                   (!) n/a
+gpu__time_duration.sum                                         us       387,14
+launch__occupancy_limit_registers                           block            4
+launch__occupancy_limit_shared_mem                          block            4
+launch__registers_per_thread                      register/thread          104
+sm__warps_active.avg.pct_of_peak_sustained_active               %        31,38
+smsp__inst_executed_op_global_ld.sum                         inst    3.848.448
+smsp__inst_executed_op_ldgsts.sum                            inst            0
+## tokens num_stages [tm tn tk warps] = 512 3
+==PROF== Profiling "gmm_sched": 0%....50%....100% - 1 pass
+tiling Tiling(tm=32, tn=128, tk=64, num_warps=4, num_stages=3, group_m=8)
+gmm_sched (3072, 1, 1)x(128, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+dram__bytes_read.sum                                                   (!) n/a
+gpu__time_duration.sum                                         us       377,15
+launch__occupancy_limit_registers                           block            4
+launch__occupancy_limit_shared_mem                          block            2
+launch__registers_per_thread                      register/thread          104
+sm__warps_active.avg.pct_of_peak_sustained_active               %        16,34
+smsp__inst_executed_op_global_ld.sum                         inst       59.648
+smsp__inst_executed_op_ldgsts.sum                            inst    4.025.600
+## tokens num_stages [tm tn tk warps] = 4096 1
+==PROF== Profiling "gmm_sched": 0%....50%....100% - 1 pass
+tiling Tiling(tm=32, tn=128, tk=64, num_warps=4, num_stages=1, group_m=8)
+gmm_sched (17408, 1, 1)x(128, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+dram__bytes_read.sum                                                   (!) n/a
+gpu__time_duration.sum                                         ms         1,77
+launch__occupancy_limit_registers                           block            4
+launch__occupancy_limit_shared_mem                          block            4
+launch__registers_per_thread                      register/thread          104
+sm__warps_active.avg.pct_of_peak_sustained_active               %        32,95
+smsp__inst_executed_op_global_ld.sum                         inst   22.588.928
+smsp__inst_executed_op_ldgsts.sum                            inst            0
+## tokens num_stages [tm tn tk warps] = 4096 3
+==PROF== Profiling "gmm_sched": 0%....50%....100% - 1 pass
+tiling Tiling(tm=32, tn=128, tk=64, num_warps=4, num_stages=3, group_m=8)
+gmm_sched (17408, 1, 1)x(128, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+dram__bytes_read.sum                                                   (!) n/a
+gpu__time_duration.sum                                         ms         1,73
+launch__occupancy_limit_registers                           block            4
+launch__occupancy_limit_shared_mem                          block            2
+launch__registers_per_thread                      register/thread          104
+sm__warps_active.avg.pct_of_peak_sustained_active               %        16,55
+smsp__inst_executed_op_global_ld.sum                         inst      347.648
+smsp__inst_executed_op_ldgsts.sum                            inst   23.631.360
+## tokens num_stages [tm tn tk warps] = 4096 1 128 128 32 8
+==PROF== Profiling "gmm_sched": 0%....50%....100% - 1 pass
+tiling Tiling(tm=128, tn=128, tk=32, num_warps=8, num_stages=1, group_m=8)
+gmm_sched (5120, 1, 1)x(256, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+dram__bytes_read.sum                                                   (!) n/a
+gpu__time_duration.sum                                         ms         1,87
+launch__occupancy_limit_registers                           block            2
+launch__occupancy_limit_shared_mem                          block            5
+launch__registers_per_thread                      register/thread          122
+sm__warps_active.avg.pct_of_peak_sustained_active               %        32,79
+smsp__inst_executed_op_global_ld.sum                         inst   10.657.280
+smsp__inst_executed_op_ldgsts.sum                            inst            0
+## tokens num_stages [tm tn tk warps] = 4096 3 128 128 32 8
+==PROF== Profiling "gmm_sched": 0%....50%....100% - 1 pass
+tiling Tiling(tm=128, tn=128, tk=32, num_warps=8, num_stages=3, group_m=8)
+gmm_sched (5120, 1, 1)x(256, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+dram__bytes_read.sum                                                   (!) n/a
+gpu__time_duration.sum                                         ms         2,01
+launch__occupancy_limit_registers                           block            1
+launch__occupancy_limit_shared_mem                          block            3
+launch__registers_per_thread                      register/thread          154
+sm__warps_active.avg.pct_of_peak_sustained_active               %        16,66
+smsp__inst_executed_op_global_ld.sum                         inst      204.288
+smsp__inst_executed_op_ldgsts.sum                            inst   10.779.648
