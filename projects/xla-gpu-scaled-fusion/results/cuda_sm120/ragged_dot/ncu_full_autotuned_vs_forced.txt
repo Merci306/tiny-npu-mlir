@@ -1,0 +1,38 @@
+### autotune cache: at_full.textproto
+  fusion_1 (768, 1, 1)x(128, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+    dram__bytes_op_read.sum                                                  Gbyte         1.31
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                           %        78.31
+    gpu__time_duration.sum                                                      us       957.12
+    l1tex__t_bytes_pipe_lsu_mem_local_op_ld.sum                               byte            0
+    l1tex__t_bytes_pipe_lsu_mem_local_op_st.sum                               byte            0
+    launch__registers_per_thread                                   register/thread          158
+    lts__t_sector_hit_rate.pct                                                   %        26.81
+    sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active               %        33.30
+  fusion_2 (1024, 1, 1)x(128, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+    dram__bytes_op_read.sum                                                  Mbyte       633.80
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                           %        78.53
+    gpu__time_duration.sum                                                      us       469.60
+    l1tex__t_bytes_pipe_lsu_mem_local_op_ld.sum                               byte            0
+    l1tex__t_bytes_pipe_lsu_mem_local_op_st.sum                               byte            0
+    launch__registers_per_thread                                   register/thread          156
+    lts__t_sector_hit_rate.pct                                                   %        28.71
+    sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active               %        32.42
+### autotune cache: best_full.textproto
+  fusion_1 (3072, 1, 1)x(128, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+    dram__bytes_op_read.sum                                                  Mbyte       924.73
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                           %        83.15
+    gpu__time_duration.sum                                                      us       640.99
+    l1tex__t_bytes_pipe_lsu_mem_local_op_ld.sum                               byte            0
+    l1tex__t_bytes_pipe_lsu_mem_local_op_st.sum                               byte            0
+    launch__registers_per_thread                                   register/thread           91
+    lts__t_sector_hit_rate.pct                                                   %        65.23
+    sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active               %        31.14
+  fusion_2 (4096, 1, 1)x(128, 1, 1), Context 1, Stream 14, Device 0, CC 12.0
+    dram__bytes_op_read.sum                                                  Mbyte       409.33
+    dram__throughput.avg.pct_of_peak_sustained_elapsed                           %        81.09
+    gpu__time_duration.sum                                                      us       298.37
+    l1tex__t_bytes_pipe_lsu_mem_local_op_ld.sum                               byte            0
+    l1tex__t_bytes_pipe_lsu_mem_local_op_st.sum                               byte            0
+    launch__registers_per_thread                                   register/thread           80
+    lts__t_sector_hit_rate.pct                                                   %        68.64
+    sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active               %        36.88

@@ -1,0 +1,6 @@
+2 entries patched
+fusion_1 [618.0, 604.5, 638.0, 602.6, 600.3, 629.1] grid 3072
+fusion_2 [274.2, 274.0, 284.2, 272.4, 269.3, 278.0] grid 4096
+iter kernel sums [957.5, 1001.3, 953.5, 948.1, 985.4]
+2 corr entries patched
+best-config vs dense: n 1048576 max_abs 0.0004900000000000043 cos 0.99999972

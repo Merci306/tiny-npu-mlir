@@ -88,6 +88,20 @@ Also: the smallest E8M0 scale, 2^-127, is an f32 subnormal that the GPU
 flushes to zero; a JAX quantizer that builds the scale in f32 turns all-zero
 blocks into NaN on GPU but not on CPU (`sfusion/mx.py`, `tests/test_mx.py`).
 
+**7. MoE ragged dot: the autotuner tunes on balanced group sizes.** One
+Qwen3-30B-A3B MoE prefill layer (512 tokens, 128 experts, top-8) through
+`jax.lax.ragged_dot`, run with openxla/xla@`94671f0` and
+`--xla_gpu_experimental_triton_ragged_dot=true` on the 5090: 1.37 to 1.48 ms
+of kernels vs 24.9 ms for the default dense expansion, same outputs. The
+Triton kernel runs a K loop per (32-row tile, expert) pair, so an expert that
+straddles two tiles has its weights read from DRAM twice (ncu: 1.31 GB for
+805 MB of gate/up weights). The autotuner times candidates with group sizes
+M/G = 32 each (`gpu_profiler.cc:265-311`), which never straddle a 32-row tile,
+and its choice is among the slowest on uneven routing. Forcing 16-row tiles
+via the autotune cache: 0.95 to 1.00 ms for the layer, DRAM reads 1.15x and
+1.0x the weights, same outputs
+([write-up](docs/ragged_dot_moe.md), [results](results/cuda_sm120/ragged_dot/)).
+
 ## Support matrix
 
 | | CPU | RTX 3090 (sm_86) | RTX 5090 (sm_120) | TPU |
@@ -113,7 +127,8 @@ composite; nothing ran on TPU hardware.
 ## Repository layout
 
 ```
-hlo_cases/   HLO modules exactly as JAX hands them to XLA (+ one hand-written kScaledDot)
+hlo_cases/   HLO modules exactly as JAX hands them to XLA (+ one hand-written kScaledDot;
+             ragged_dot/: the Qwen3 MoE layer and the modules generated from it)
 sfusion/     the cases (bf16 dot, MXFP8/MXFP4 scaled dot, RMSNorm->quant->dot, GQA),
              MX quantizer, float64 oracle, CUPTI kernel timing, HLO/PTX/SASS parsers
 scripts/     dump_pipeline.sh  HLO -> xtile -> TTIR -> TTGIR -> LLVM -> PTX -> SASS for one case
@@ -122,11 +137,13 @@ scripts/     dump_pipeline.sh  HLO -> xtile -> TTIR -> TTGIR -> LLVM -> PTX -> S
              fusion_report.py  kernels, Triton tile configs and PTX MMA ops per case
              gemv_precision.py, scaled_dot_config_sweep.py, run_all.sh
              build_xla.sh, xla_source_checks.sh  (OpenXLA from source)
+             ragged_dot/  MoE ragged-dot experiments (finding 7, run with run_hlo_module)
 tests/       pytest: quantizer bit-exactness, numerics, hlo_cases, TPU lowering
 patches/     git format-patch against openxla/xla
 docs/        scaled_dot_support.md  source map with line numbers + gaps
              ir_descent_notes.md    one scaled dot through every IR
              gemv_strength_reduction.md, build_xla.md, methodology.md
+             ragged_dot_moe.md      finding 7
 results/     cpu/, cuda_sm86/, cuda_sm120/, xla_source/ (all measured data)
 ```
 
@@ -161,5 +178,8 @@ XLA_SRC=~/xla BAZEL=bazel OUT=results/xla_source/baseline scripts/xla_source_che
   [build notes](docs/build_xla.md)).
 * `patches/0001` is not submitted upstream yet. The search-space finding
   (finding 2) is measured with forced configs but not turned into a patch.
-* No Nsight Compute profiles: HBM traffic is inferred from minimum bytes and
-  time, not read from counters.
+* No Nsight Compute profiles for findings 1 to 6: HBM traffic there is
+  inferred from minimum bytes and time, not read from counters. Finding 7 uses
+  ncu counters.
+* Finding 7 has no autotuner patch; the better configs are forced through the
+  autotune cache.

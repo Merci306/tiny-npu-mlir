@@ -1,0 +1,58 @@
+#indexing_map = #xla.indexing_map<"(pid) -> ((pid mod 128) * 32), domain: pid in [0, 767]">
+#indexing_map1 = #xla.indexing_map<"(d0) -> (d0 * 32), domain: d0 in [0, 63]">
+#indexing_map2 = #xla.indexing_map<"(pid) -> ((pid / 128) * 256), domain: pid in [0, 767]">
+module {
+  xtile.entry_func @fusion_1(%arg0: memref<4096x2048xbf16>, %arg1: memref<128x2048x1536xbf16>, %arg2: memref<128xi32>, %arg3: memref<4096x1536xbf16>, %arg4: index {xla.range = [0 : index, 767 : index]}) {
+    %cst = arith.constant dense<0.000000e+00> : tensor<32x32xbf16>
+    %c64 = arith.constant 64 : index
+    %c1 = arith.constant 1 : index
+    %c128 = arith.constant 128 : index
+    %c0 = arith.constant 0 : index
+    %c32_i32 = arith.constant 32 : i32
+    %cst_0 = arith.constant dense<0.000000e+00> : tensor<32x256xf32>
+    %0 = xla.apply_indexing #indexing_map(%arg4)
+    %1 = arith.index_cast %0 : index to i32
+    %2 = arith.addi %1, %c32_i32 : i32
+    %3:2 = scf.for %arg5 = %c0 to %c128 step %c1 iter_args(%arg6 = %cst_0, %arg7 = %c0) -> (tensor<32x256xf32>, index) {
+      %6 = xtile.extract %arg2[%arg5] [1] [1] : memref<128xi32> -> tensor<1xi32>
+      %7 = tt.unsplat %6 : tensor<1xi32>
+      %8 = arith.index_cast %7 : i32 to index
+      %9 = arith.addi %arg7, %8 : index
+      %10 = arith.index_cast %arg7 : index to i32
+      %11 = arith.index_cast %9 : index to i32
+      %12 = arith.cmpi slt, %1, %11 : i32
+      %13 = arith.cmpi sgt, %2, %10 : i32
+      %14 = arith.andi %12, %13 : i1
+      %15 = scf.if %14 -> (tensor<32x256xf32>) {
+        %16 = scf.for %arg8 = %c0 to %c64 step %c1 iter_args(%arg9 = %arg6) -> (tensor<32x256xf32>) {
+          %17 = xla.apply_indexing #indexing_map1(%arg8)
+          %18 = xtile.extract %arg0[%0, %17] [32, 32] [1, 1] : memref<4096x2048xbf16> -> tensor<32x32xbf16>
+          %19 = xla.apply_indexing #indexing_map2(%arg4)
+          %20 = xtile.extract %arg1[%arg5, %17, %19] [1, 32, 256] [1, 1, 1] : memref<128x2048x1536xbf16> -> tensor<1x32x256xbf16>
+          %21 = tt.make_range {end = 32 : i32, start = 0 : i32} : tensor<32xi32>
+          %22 = tt.splat %1 : i32 -> tensor<32xi32>
+          %23 = arith.addi %21, %22 : tensor<32xi32>
+          %24 = tt.splat %10 : i32 -> tensor<32xi32>
+          %25 = tt.splat %11 : i32 -> tensor<32xi32>
+          %26 = arith.cmpi sge, %23, %24 : tensor<32xi32>
+          %27 = arith.cmpi slt, %23, %25 : tensor<32xi32>
+          %28 = arith.andi %26, %27 : tensor<32xi1>
+          %29 = tt.expand_dims %28 {axis = 1 : i32} : tensor<32xi1> -> tensor<32x1xi1>
+          %30 = tt.broadcast %29 : tensor<32x1xi1> -> tensor<32x32xi1>
+          %31 = arith.select %30, %18, %cst : tensor<32x32xi1>, tensor<32x32xbf16>
+          %32 = tt.reshape %20 : tensor<1x32x256xbf16> -> tensor<32x256xbf16>
+          %33 = tt.dot %31, %32, %arg9, inputPrecision = tf32 : tensor<32x32xbf16> * tensor<32x256xbf16> -> tensor<32x256xf32>
+          scf.yield %33 : tensor<32x256xf32>
+        }
+        scf.yield %16 : tensor<32x256xf32>
+      } else {
+        scf.yield %arg6 : tensor<32x256xf32>
+      }
+      scf.yield %15, %9 : tensor<32x256xf32>, index
+    }
+    %4 = arith.truncf %3#0 : tensor<32x256xf32> to tensor<32x256xbf16>
+    %5 = xla.apply_indexing #indexing_map2(%arg4)
+    xtile.insert %4 into %arg3[%0, %5] [32, 256] [1, 1] : tensor<32x256xbf16> -> memref<4096x1536xbf16>
+    xtile.return
+  }
+}

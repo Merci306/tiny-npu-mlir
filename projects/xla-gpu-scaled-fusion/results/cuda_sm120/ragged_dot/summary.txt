@@ -1,0 +1,34 @@
+fake-data gs: sum 4096 visits 252 padded 200 max 200 zeros 1 experts>=1 127
+
+== nsys (autotune cache loaded, 6 iterations)
+ rd_aligned               n=6 us=[508.8, 508.2, 508.0, 507.4, 506.6, 507.2] grid=768 blk=128
+ rd_shift16               n=6 us=[1006.3, 1004.4, 1010.3, 1005.0, 1005.7, 1003.9] grid=768 blk=128
+ rd_uniform_rand          n=6 us=[1021.0, 1023.3, 1018.5, 1021.2, 1021.5, 1022.8] grid=768 blk=128
+ rd_zipf                  n=6 us=[896.6, 892.4, 897.3, 890.1, 891.6, 893.2] grid=768 blk=128
+ rd_down_aligned          n=6 us=[262.8, 263.7, 262.6, 262.3, 262.0, 262.4] grid=1024 blk=128
+ rd_down_uniform_rand     n=6 us=[500.4, 498.5, 501.1, 502.3, 503.2, 500.0] grid=1024 blk=128
+ full fusion_1 [922.4, 897.8, 949.2, 936.3, 876.2, 933.8] ('768', '128')
+ full fusion_2 [442.2, 424.4, 448.4, 430.0, 422.7, 434.7] ('1024', '128')
+ full per-iter kernel sum [1400.0, 1476.1, 1443.9, 1377.2, 1446.5]
+
+== ncu
+ rd_aligned             fusion    grid=(768, 1, 1) blk=(128, 1, 1) t=537.7us dram_rd=839MB dram%=89,79 L2B=919.100.864byte L2hit=7,35 sm%=22,72 tensor%=24,06 lmem_ld/st=0/0 regs=158 occ_lim(reg/smem)=3/4 warps_act%=21,61 waves=1,51
+     stall(long_sb/barrier/math/mio/short_sb)=None/None/None/None/None cyc_per_inst=None
+ rd_shift16             fusion    grid=(768, 1, 1) blk=(128, 1, 1) t=1050.3us dram_rd=1674MB dram%=91,02 L2B=1.817.838.016byte L2hit=7,17 sm%=23,15 tensor%=24,82 lmem_ld/st=0/0 regs=158 occ_lim(reg/smem)=3/4 warps_act%=21,99 waves=1,51
+     stall(long_sb/barrier/math/mio/short_sb)=None/None/None/None/None cyc_per_inst=None
+ rd_uniform_rand        fusion    grid=(768, 1, 1) blk=(128, 1, 1) t=1066.3us dram_rd=1623MB dram%=86,95 L2B=1.796.725.472byte L2hit=9,02 sm%=22,58 tensor%=25,37 lmem_ld/st=0/0 regs=158 occ_lim(reg/smem)=3/4 warps_act%=22,14 waves=1,51
+     stall(long_sb/barrier/math/mio/short_sb)=None/None/None/None/None cyc_per_inst=None
+ rd_zipf                fusion    grid=(768, 1, 1) blk=(128, 1, 1) t=922.3us dram_rd=1334MB dram%=82,88 L2B=1.803.723.584byte L2hit=25,34 sm%=26,55 tensor%=32,29 lmem_ld/st=0/0 regs=158 occ_lim(reg/smem)=3/4 warps_act%=22,28 waves=1,51
+     stall(long_sb/barrier/math/mio/short_sb)=None/None/None/None/None cyc_per_inst=None
+ rd_down_aligned        fusion    grid=(1024, 1, 1) blk=(128, 1, 1) t=273.3us dram_rd=415MB dram%=88,74 L2B=470.208.480byte L2hit=8,14 sm%=22,98 tensor%=24,23 lmem_ld/st=0/0 regs=156 occ_lim(reg/smem)=3/4 warps_act%=24,35 waves=2,01
+     stall(long_sb/barrier/math/mio/short_sb)=None/None/None/None/None cyc_per_inst=None
+ rd_down_uniform_rand   fusion    grid=(1024, 1, 1) blk=(128, 1, 1) t=526.0us dram_rd=795MB dram%=87,15 L2B=909.048.864byte L2hit=10,76 sm%=23,02 tensor%=24,79 lmem_ld/st=0/0 regs=156 occ_lim(reg/smem)=3/4 warps_act%=24,11 waves=2,01
+     stall(long_sb/barrier/math/mio/short_sb)=None/None/None/None/None cyc_per_inst=None
+ full                   fusion_1  grid=(768, 1, 1) blk=(128, 1, 1) t=954.4us dram_rd=1307MB dram%=78,52 L2B=1.803.720.800byte L2hit=26,81 sm%=25,44 tensor%=33,42 lmem_ld/st=0/0 regs=158 occ_lim(reg/smem)=3/4 warps_act%=21,68 waves=1,51
+     stall(long_sb/barrier/math/mio/short_sb)=None/None/None/None/None cyc_per_inst=None
+ full                   fusion_2  grid=(1024, 1, 1) blk=(128, 1, 1) t=465.2us dram_rd=634MB dram%=79,31 L2B=912.564.224byte L2hit=28,89 sm%=26,66 tensor%=34,31 lmem_ld/st=0/0 regs=156 occ_lim(reg/smem)=3/4 warps_act%=22,45 waves=2,01
+     stall(long_sb/barrier/math/mio/short_sb)=None/None/None/None/None cyc_per_inst=None
+
+== cuDNN / grouped_gemm flags (this XLA revision)
+n2_cudnn n_kernels 4456 big kernels: ['gemm_fusion_dot', 'gemm_fusion_dot_1', 'loop_transpose_fusion', 'loop_transpose_fusion_1', 'nvjet_sm120_tst_mma_128x128x64_3_64x64x64_tmaAB_alignCD4_bz_', 'nvjet_sm120_tst_mma_128x128x64_3_64x64x64_tmaAB_alignCD4_red', 'nvjet_sm120_tst_mma_128x64x64_4_32x64x64_tmaAB_alignCD4_bz_N', 'nvjet_sm120_tst_mma_128x64x64_4_32x64x64_tmaAB_alignCD4_red_', 'nvjet_sm120_tst_mma_128x64x64_4_64x32x64_tmaAB_alignCD4_bz_N', 'nvjet_sm120_tst_mma_128x64x64_4_64x32x64_tmaAB_alignCD4_red_', 'nvjet_sm120_tst_mma_128x80x64_3_32x40x64_tmaAB_alignCD4_bz_N', 'nvjet_sm120_tst_mma_128x80x64_3_32x40x64_tmaAB_alignCD4_red_', 'nvjet_sm120_tst_mma_256x128x64_2_64x64x64_tmaAB_alignCD4_bz_', 'nvjet_sm120_tst_mma_256x128x64_2_64x64x64_tmaAB_alignCD4_red', 'nvjet_sm120_tst_mma_256x64x64_2_64x64x64_tmaAB_alignCD4_bz_N', 'nvjet_sm120_tst_mma_256x64x64_2_64x64x64_tmaAB_alignCD4_red_', 'nvjet_sm120_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NN', 'nvjet_sm120_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_red_w', 'nvjet_sm120_tst_mma_64x64x64_6_32x32x64_tmaAB_alignCD4_bz_NN', 'nvjet_sm120_tst_mma_64x64x64_6_32x32x64_tmaAB_alignCD4_red_w', 'stream_executor::gpu::<unnamed>::DelayKernel(volatile stream', 'stream_executor::gpu::RepeatBufferKernelImpl(char *, long, l', 'void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_re', 'void stream_executor::gpu::xla_fp_comparison<Eigen::bfloat16']
+n2_gg n_kernels 4456 big kernels: ['gemm_fusion_dot', 'gemm_fusion_dot_1', 'loop_transpose_fusion', 'loop_transpose_fusion_1', 'nvjet_sm120_tst_mma_128x128x64_3_64x64x64_tmaAB_alignCD4_bz_', 'nvjet_sm120_tst_mma_128x128x64_3_64x64x64_tmaAB_alignCD4_red', 'nvjet_sm120_tst_mma_128x64x64_4_32x64x64_tmaAB_alignCD4_bz_N', 'nvjet_sm120_tst_mma_128x64x64_4_32x64x64_tmaAB_alignCD4_red_', 'nvjet_sm120_tst_mma_128x64x64_4_64x32x64_tmaAB_alignCD4_bz_N', 'nvjet_sm120_tst_mma_128x64x64_4_64x32x64_tmaAB_alignCD4_red_', 'nvjet_sm120_tst_mma_128x80x64_3_32x40x64_tmaAB_alignCD4_bz_N', 'nvjet_sm120_tst_mma_128x80x64_3_32x40x64_tmaAB_alignCD4_red_', 'nvjet_sm120_tst_mma_256x128x64_2_64x64x64_tmaAB_alignCD4_bz_', 'nvjet_sm120_tst_mma_256x128x64_2_64x64x64_tmaAB_alignCD4_red', 'nvjet_sm120_tst_mma_256x64x64_2_64x64x64_tmaAB_alignCD4_bz_N', 'nvjet_sm120_tst_mma_256x64x64_2_64x64x64_tmaAB_alignCD4_red_', 'nvjet_sm120_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NN', 'nvjet_sm120_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_red_w', 'nvjet_sm120_tst_mma_64x64x64_6_32x32x64_tmaAB_alignCD4_bz_NN', 'nvjet_sm120_tst_mma_64x64x64_6_32x32x64_tmaAB_alignCD4_red_w', 'stream_executor::gpu::<unnamed>::DelayKernel(volatile stream', 'stream_executor::gpu::RepeatBufferKernelImpl(char *, long, l', 'void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_re', 'void stream_executor::gpu::xla_fp_comparison<Eigen::bfloat16']

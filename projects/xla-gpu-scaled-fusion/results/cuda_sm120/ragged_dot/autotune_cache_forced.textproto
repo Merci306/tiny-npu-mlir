@@ -1,0 +1,253 @@
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "10ae3b884d6e6dc224f06bf3cc589dfc"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: NATIVE_EMITTER
+      backend_config {
+        native_emitter {
+        }
+      }
+    }
+    optimal_backend_version: "v1"
+  }
+}
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "1b94ec4f0d9d454380a34d6464bf4ca2"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: NATIVE_EMITTER
+      backend_config {
+        native_emitter {
+        }
+      }
+    }
+    optimal_backend_version: "v1"
+  }
+}
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "1c57735070a431682211b072aa6b4c50"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 128
+          block_k: 128
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    optimal_backend_version: "c5af85793579a8e26e9224dc9182f56fa309a7ba"
+  }
+}
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "21005904ac1c2f333763bd471277ce64"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: NATIVE_EMITTER
+      backend_config {
+        native_emitter {
+        }
+      }
+    }
+    optimal_backend_version: "v1"
+  }
+}
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "3b3ca522a41ef0d177701c4074748e84"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 128
+          block_k: 64
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    optimal_backend_version: "c5af85793579a8e26e9224dc9182f56fa309a7ba"
+  }
+}
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "5dd6929f0c774011e03d77de888c30ef"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 128
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          is_tma_allowed: true
+          group_size: 1
+        }
+      }
+    }
+    optimal_backend_version: "c5af85793579a8e26e9224dc9182f56fa309a7ba"
+  }
+}
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "7b52dcef4f7e664c309869f5eafe4215"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: NATIVE_EMITTER
+      backend_config {
+        native_emitter {
+        }
+      }
+    }
+    optimal_backend_version: "v1"
+  }
+}
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "84cf4911e75ce0df43ae23297620e318"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: NATIVE_EMITTER
+      backend_config {
+        native_emitter {
+        }
+      }
+    }
+    optimal_backend_version: "v1"
+  }
+}
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "b028ce80a43a9dc1ceed670c2d9da2d7"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: NATIVE_EMITTER
+      backend_config {
+        native_emitter {
+        }
+      }
+    }
+    optimal_backend_version: "v1"
+  }
+}
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "b2d648d5da1efa1a5b6e3be8c836a12b"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: NATIVE_EMITTER
+      backend_config {
+        native_emitter {
+        }
+      }
+    }
+    optimal_backend_version: "v1"
+  }
+}
+entries {
+  key {
+    target {
+      device: "b549bcf1140c97aa"
+      hlo_fingerprint: "b7c4f56011bbc029f1d6029a40c05998"
+    }
+    environment {
+      codegen_version: "9303a665e5384dad"
+    }
+  }
+  value {
+    optimal_config {
+      backend: NATIVE_EMITTER
+      backend_config {
+        native_emitter {
+        }
+      }
+    }
+    optimal_backend_version: "v1"
+  }
+}

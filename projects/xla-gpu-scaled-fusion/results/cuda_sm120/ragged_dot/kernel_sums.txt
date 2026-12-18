@@ -1,0 +1,59 @@
+== nsys_full_triton_cuda_gpu_trace.csv: 6 iterations found, last 5 shown
+ iter 1: kernels=21 kernel_sum=1411.4 us span(router gemm -> final reduce)=1498.4 us largest gaps=[(31.7, 'loop_or_fusion', 'void raft::matrix::detai'), (13.9, 'loop_xor_fusion', '[CUDA memcpy Device-to-D')]
+ iter 2: kernels=21 kernel_sum=1478.4 us span(router gemm -> final reduce)=2547.8 us largest gaps=[(199.4, 'loop_or_fusion', 'void raft::matrix::detai'), (173.8, 'fusion_58', '[CUDA memcpy Device-to-D')]
+ iter 3: kernels=21 kernel_sum=1438.2 us span(router gemm -> final reduce)=1523.0 us largest gaps=[(29.4, 'loop_or_fusion', 'void raft::matrix::detai'), (16.0, 'loop_xor_fusion', '[CUDA memcpy Device-to-D')]
+ iter 4: kernels=21 kernel_sum=1370.3 us span(router gemm -> final reduce)=1464.7 us largest gaps=[(35.5, 'loop_or_fusion', 'void raft::matrix::detai'), (18.9, 'loop_xor_fusion', '[CUDA memcpy Device-to-D')]
+ iter 5: kernels=21 kernel_sum=1453.0 us span(router gemm -> final reduce)=1553.8 us largest gaps=[(34.9, 'loop_or_fusion', 'void raft::matrix::detai'), (17.0, 'loop_xor_fusion', '[CUDA memcpy Device-to-D')]
+ kernels of the last iteration:
+         0.6 us  loop_broadcast_fusion
+         0.6 us  loop_reverse_fusion
+         5.7 us  gemm_fusion_dot
+         1.9 us  triton_softmax_4
+         0.9 us  loop_or_fusion
+         2.2 us  void raft::matrix::detail::select::warpsort::block_kernel<raft::matrix
+         0.7 us  loop_xor_fusion
+         1.3 us  sort_20_1
+         0.7 us  fusion_58
+         1.4 us  sort_29_1
+         0.8 us  loop_select_fusion
+        33.6 us  sort_7_1
+         0.7 us  loop_and_broadcast_compare_fusion
+         1.4 us  input_scatter_fusion
+         0.7 us  input_scatter_fusion_1
+         0.6 us  loop_and_fusion
+         6.8 us  loop_select_fusion_1
+       942.8 us  fusion_1
+         7.5 us  loop_multiply_fusion
+       432.7 us  fusion_2
+         9.3 us  loop_reduce_fusion
+== nsys_full_dense_cuda_gpu_trace.csv: 6 iterations found, last 5 shown
+ iter 1: kernels=24 kernel_sum=24927.2 us span(router gemm -> final reduce)=25017.7 us largest gaps=[(30.9, 'loop_or_fusion', 'void raft::matrix::detai'), (15.5, 'loop_xor_fusion', '[CUDA memcpy Device-to-D')]
+ iter 2: kernels=24 kernel_sum=24926.0 us span(router gemm -> final reduce)=25187.6 us largest gaps=[(60.2, 'loop_or_fusion', 'void raft::matrix::detai'), (38.4, 'loop_xor_fusion', '[CUDA memcpy Device-to-D')]
+ iter 3: kernels=24 kernel_sum=24952.2 us span(router gemm -> final reduce)=25128.8 us largest gaps=[(49.3, 'loop_or_fusion', 'void raft::matrix::detai'), (30.2, 'loop_xor_fusion', '[CUDA memcpy Device-to-D')]
+ iter 4: kernels=24 kernel_sum=24936.9 us span(router gemm -> final reduce)=25734.8 us largest gaps=[(141.5, 'loop_or_fusion', 'void raft::matrix::detai'), (101.5, 'loop_xor_fusion', '[CUDA memcpy Device-to-D')]
+ iter 5: kernels=24 kernel_sum=24949.1 us span(router gemm -> final reduce)=26627.7 us largest gaps=[(329.2, 'loop_or_fusion', 'void raft::matrix::detai'), (225.3, 'loop_xor_fusion', '[CUDA memcpy Device-to-D')]
+ kernels of the last iteration:
+         0.5 us  loop_broadcast_fusion
+         0.6 us  loop_reverse_fusion
+         5.2 us  gemm_fusion_dot_4
+         1.8 us  triton_softmax_4
+         0.9 us  loop_or_fusion
+         2.2 us  void raft::matrix::detail::select::warpsort::block_kernel<raft::matrix
+         0.6 us  loop_xor_fusion
+         1.3 us  sort_20_1
+         0.7 us  fusion_74
+         1.4 us  sort_29_1
+         0.8 us  loop_select_fusion
+        33.7 us  sort_7_1
+         0.7 us  loop_and_broadcast_compare_fusion
+         1.4 us  input_scatter_fusion
+         1.0 us  phased_block_cluster
+         0.7 us  input_scatter_fusion_1
+         0.6 us  loop_and_fusion
+         6.8 us  loop_select_fusion_1
+      1294.5 us  loop_transpose_fusion
+     15250.4 us  nvjet_sm120_tst_mma_256x128x64_2_64x64x64_tmaAB_alignCD4_red_ws_NNNN
+        12.9 us  loop_multiply_fusion
+       470.4 us  loop_transpose_fusion_1
+      7848.5 us  nvjet_sm120_tst_mma_128x80x64_3_32x40x64_tmaAB_alignCD4_bz_NNNN
+        11.4 us  loop_reduce_fusion

@@ -1,0 +1,7 @@
+Running HLO module with runner HloRunner...
+I0000 00:00:1797585052.675815 2583805 se_gpu_pjrt_compiler.cc:275] Found GPU target config and a PjRtClient with matching configuration. Performing a JIT compilation.
+... compiled and ran in 0.880168s.
+
+** Result with test runner HloRunner **
+s32[128] {18, 48, 1, 7, 12, 28, 7, 50, 48, 52, 8, 13, 13, 9, 8, 38, 7, 6, 3, 24, 6, 22, 30, 131, 9, 17, 6, 31, 45, 23, 55, 44, 45, 2, 26, 27, 16, 12, 6, 200, 32, 8, 36, 96, 14, 17, 141, 22, 7, 64, 1, 88, 10, 43, 25, 21, 38, 42, 39, 3, 27, 23, 100, 9, 11, 77, 52, 63, 14, 10, 27, 33, 43, 86, 81, 72, 1, 17, 4, 9, 2, 62, 20, 13, 11, 4, 10, 1, 69, 1, 16, 15, 40, 4, 22, 14, 56, 31, 138, 56, 22, 102, 7, 73, 58, 3, 26, 4, 2, 20, 20, 3, 5, 5, 25, 11, 8, 12, 23, 86, 0, 15, 124, 47, 26, 3, 111, 11}
+Skipping reference runner
